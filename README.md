@@ -10,8 +10,6 @@
   👉 **[https://velo-ca0ab.containers.snapdeploy.app/](https://velo-ca0ab.containers.snapdeploy.app/)**
 * **📱 تحميل تطبيق الأندرويد المستقل (Velo.apk — بدون سيرفر):**
   👉 **[تحميل أحدث إصدار Velo.apk](https://github.com/Enomix0/Velo/releases/latest/download/Velo.apk)**
-* **📦 جميع الإصدارات (Releases):**
-  👉 **[GitHub Releases](https://github.com/Enomix0/Velo/releases)**
 
 ---
 
