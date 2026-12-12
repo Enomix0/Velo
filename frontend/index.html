@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Velo — تحميل الفيديوهات والصوت والصور</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png?v=8" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png?v=8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=10" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/static/icons/icon-192.png?v=8" alt="Velo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">Velo</span>
+          <span class="brand-tag" data-i18n="tagline">بدون إعلانات • أعلى جودة</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="settingsBtn" class="icon-btn" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="btn-label" data-i18n="settingsBtn">الإعدادات</span>
+        </button>
+
+        <button id="phoneBtn" class="icon-btn" title="Phone & Share Setup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+          <span class="btn-label" data-i18n="phoneBtn">الموبايل</span>
+        </button>
+
+        <button id="aboutBtn" class="icon-btn" title="About & Updates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span class="btn-label" data-i18n="aboutBtn">حول</span>
+        </button>
+
+        <button id="langBtn" class="icon-btn" title="Switch Language">
+          <span id="langLabel">EN</span>
+        </button>
+
+        <button id="themeBtn" class="icon-btn" title="Toggle Theme">
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Clipboard Banner -->
+    <div id="clipboardBanner" class="clipboard-banner hidden">
+      <div class="clipboard-info">
+        <span class="clipboard-dot"></span>
+        <span data-i18n="clipboardFound">تم اكتشاف رابط في الحافظة:</span>
+        <span id="clipboardPreview" class="clipboard-url"></span>
+      </div>
+      <div class="clipboard-actions">
+        <button id="clipboardUseBtn" class="btn-sm-primary" data-i18n="clipboardUse">فحص الرابط</button>
+        <button id="clipboardDismissBtn" class="btn-sm-ghost">✕</button>
+      </div>
+    </div>
+
+    <!-- Hero / URL Input -->
+    <section class="hero-card glass">
+      <h1 class="hero-title" data-i18n="heroTitle">حمّل أي فيديو أو صوت أو صورة في ثوانٍ</h1>
+      <p class="hero-sub" data-i18n="heroSub">الصق الرابط أو شاركه من يوتيوب، تيك توك، إنستجرام، فيسبوك، X وأكثر من 1000 منصة — بدون علامة مائية وبدون إعلانات.</p>
+
+      <form id="inspectForm" class="url-bar">
+        <div class="input-wrap">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <input
+            id="urlInput"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="الصق رابط الفيديو أو الصورة هنا..."
+            data-i18n-placeholder="urlPlaceholder"
+          />
+          <button type="button" id="pasteBtn" class="inline-btn" data-i18n="paste">لصق</button>
+          <button type="button" id="clearBtn" class="inline-btn hidden" title="Clear">✕</button>
+        </div>
+        <button type="submit" id="inspectBtn" class="primary-btn">
+          <span id="inspectBtnText" data-i18n="inspect">فحص الرابط</span>
+          <span id="inspectSpinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <div id="errorBox" class="error-box hidden"></div>
+
+      <div class="platform-pills">
+        <span class="pill">YouTube</span>
+        <span class="pill">TikTok</span>
+        <span class="pill">Instagram</span>
+        <span class="pill">Facebook</span>
+        <span class="pill">X</span>
+        <span class="pill">Pinterest</span>
+        <span class="pill pill-accent" data-i18n="moreSites">+1000 موقع</span>
+      </div>
+    </section>
+
+    <!-- Preview & Quality Selection Card -->
+    <section id="previewCard" class="preview-card glass hidden">
+      <div class="preview-top">
+        <div class="thumb-wrap">
+          <img id="previewThumb" src="" alt="Thumbnail" />
+          <span id="previewPlatform" class="badge-platform"></span>
+          <span id="previewDuration" class="badge-duration hidden"></span>
+        </div>
+        <div class="preview-meta">
+          <h2 id="previewTitle" class="preview-title"></h2>
+          <p id="previewUploader" class="preview-uploader"></p>
+
+          <!-- Mode Tabs -->
+          <div class="mode-switcher" id="modeSwitcher">
+            <button type="button" class="mode-btn active" data-mode="video">
+              <span>🎬</span> <span data-i18n="modeVideo">فيديو</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="audio">
+              <span>🎵</span> <span data-i18n="modeAudio">صوت فقط</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="image">
+              <span>🖼️</span> <span data-i18n="modeImage">صور</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quality Options -->
+      <div class="quality-section">
+        <div class="quality-header">
+          <span class="quality-label" data-i18n="chooseQuality">اختر الجودة</span>
+          <div id="audioFormatToggle" class="format-toggle hidden">
+            <button type="button" class="fmt-btn active" data-fmt="mp3">MP3</button>
+            <button type="button" class="fmt-btn" data-fmt="m4a">M4A</button>
+          </div>
+        </div>
+        <div id="qualityGrid" class="quality-grid"></div>
+      </div>
+
+      <!-- Playlist Items Picker -->
+      <div id="playlistSection" class="playlist-section hidden">
+        <div class="playlist-header">
+          <span id="playlistHeaderTitle" class="quality-label"></span>
+          <button type="button" id="toggleAllPlaylistBtn" class="btn-sm-ghost" data-i18n="selectAll">تحديد / إلغاء الكل</button>
+        </div>
+        <div id="playlistItems" class="playlist-items"></div>
+      </div>
+
+      <div class="preview-footer">
+        <button id="downloadBtn" class="download-cta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="downloadBtnLabel" data-i18n="downloadNow">تحميل الآن</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Unified Downloads & History Section -->
+    <section class="downloads-section glass">
+      <div class="section-header">
+        <div class="tabs">
+          <div class="tab-btn active" style="cursor:default">
+            <span data-i18n="tabDownloads">التحميلات</span>
+            <span id="downloadsCount" class="count-badge">0</span>
+          </div>
+        </div>
+        <span id="statusIndicator" class="engine-status">
+          <span class="status-dot"></span>
+          <span data-i18n="engineReady">المحرك جاهز</span>
+        </span>
+      </div>
+
+      <div id="downloadsList" class="downloads-list">
+        <div class="empty-state" data-i18n="emptyDownloads">لا توجد تحميلات حاليًا. الصق أي رابط للبدء!</div>
+      </div>
+    </section>
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-brand">
+        <span data-i18n="developedBy">تطوير</span>
+        <strong id="footerDevName">Khalid Mohamed</strong>
+        <span class="version-pill" id="footerVersion">v1.0.0</span>
+      </div>
+      <div class="footer-socials" id="footerSocials"></div>
+    </footer>
+  </div>
+
+  <!-- About & Updates Modal -->
+  <div id="aboutModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 data-i18n="aboutTitle">عن Velo والتحديثات</h3>
+        <button id="closeAboutModal" class="btn-sm-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="about-hero">
+          <img src="/static/icons/icon-192.png?v=8" alt="Velo" class="about-logo" />
+          <div>
+            <strong class="about-app-name">Velo</strong>
+            <div class="about-version" id="aboutVersionText">v1.0.0</div>
+          </div>
+        </div>
+        <p data-i18n="aboutDesc">تطبيق مجاني 100% وبدون أي إعلانات لتحميل الفيديوهات والصوت والصور وقوائم التشغيل بأعلى جودة.</p>
+
+        <div class="update-box">
+          <div id="updateStatusText" class="update-status" data-i18n="updateIdle">اضغط للتحقق من وجود إصدار أحدث</div>
+          <div class="update-actions">
+            <button id="checkUpdateBtn" type="button" class="btn-sm-primary" data-i18n="checkUpdates">البحث عن تحديثات</button>
+            <a id="downloadUpdateLink" href="#" target="_blank" rel="noopener" class="btn-sm-ghost hidden" data-i18n="downloadNewVersion">تحميل التحديث</a>
+          </div>
+        </div>
+
+        <div class="dev-card">
+          <span class="dev-label" data-i18n="contactDev">تواصل مع المطور</span>
+          <strong id="aboutDevName" class="dev-name">Khalid Mohamed</strong>
+          <div id="aboutSocials" class="social-links"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">إعدادات Velo</h3>
+        <button id="closeSettingsModal" class="btn-sm-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label" data-i18n="saveFolderLabel">مجلد حفظ الملفات (على الجهاز)</label>
+          <div class="folder-row">
+            <input id="downloadsDirInput" type="text" class="setting-input" dir="ltr" />
+            <button id="browseFolderBtn" type="button" class="btn-sm-ghost" data-i18n="browse">استعراض</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <input id="autoCleanupCheck" type="checkbox" checked />
+          <div class="toggle-text">
+            <strong data-i18n="autoCleanupTitle">مسح النسخة المؤقتة تلقائيًا</strong>
+            <span data-i18n="autoCleanupDesc">يمسح الملف من مجلد Velo بعد ما المتصفح أو IDM ينزله عشان ما ياخدش مساحة مرتين.</span>
+          </div>
+        </label>
+
+        <button id="saveSettingsBtn" type="button" class="primary-btn" style="width:100%;height:44px" data-i18n="saveSettings">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone & Share Setup Modal -->
+  <div id="phoneModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 data-i18n="phoneModalTitle">تشغيل Velo على الموبايل والـ Share</h3>
+        <button id="closePhoneModal" class="btn-sm-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <p data-i18n="phoneModalIntro">تقدر تفتح Velo من موبايلك (أندرويد أو آيفون) على نفس شبكة الواي فاي وتعمل Share لأي فيديو مباشرة:</p>
+        <div class="lan-box">
+          <code id="lanUrl">http://127.0.0.1:8765</code>
+          <button id="copyLanBtn" class="btn-sm-primary" data-i18n="copy">نسخ</button>
+        </div>
+        <div class="guide-steps">
+          <div class="guide-item">
+            <strong>Android (Chrome):</strong>
+            <span data-i18n="androidGuide">افتح الرابط في Chrome ← اضغط القائمة (⋮) ← "تثبيت التطبيق / Install App". بعدها Velo هيظهر تلقائيًا في قائمة الـ Share!</span>
+          </div>
+          <div class="guide-item">
+            <strong>iOS (Safari + Shortcuts):</strong>
+            <span data-i18n="iosGuide">افتح الرابط في Safari ← اضغط مشاركة ← "إضافة إلى الشاشة الرئيسية". وللـ Share المباشر اعمل Shortcut بسيط يفتح الرابط مع إضافة ?url= متبوعًا بالرابط المشارك.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>

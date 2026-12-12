@@ -1,0 +1,969 @@
+const APP_VERSION = "1.0.0";
+const GITHUB_REPO = "Khalid055397/Velo";
+
+// Edit your developer name & social links here anytime:
+const DEVELOPER_INFO = {
+  name: "Khalid Mohamed",
+  socials: [
+    { label: "Instagram", icon: "📸", url: "https://www.instagram.com/kh.l4398?gwpx=OWlnaTF0emdkZWt3" },
+    { label: "Facebook", icon: "📘", url: "https://www.facebook.com/share/1CWMh9sMyG/" },
+    { label: "GitHub", icon: "💻", url: "https://github.com/Khalid055397" },
+  ],
+};
+
+function getClientId() {
+  let cid = localStorage.getItem("velo_client_id");
+  if (!cid) {
+    cid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    localStorage.setItem("velo_client_id", cid);
+  }
+  return cid;
+}
+
+const CLIENT_ID = getClientId();
+
+const I18N = {
+  ar: {
+    tagline: "بدون إعلانات • أعلى جودة",
+    settingsBtn: "الإعدادات",
+    phoneBtn: "الموبايل",
+    aboutBtn: "حول",
+    developedBy: "تطوير",
+    aboutTitle: "عن Velo والتحديثات",
+    aboutDesc: "تطبيق مجاني 100% وبدون أي إعلانات لتحميل الفيديوهات والصوت والصور وقوائم التشغيل بأعلى جودة.",
+    updateIdle: "اضغط للتحقق من وجود إصدار أحدث",
+    checkingUpdates: "جاري البحث عن تحديثات...",
+    upToDate: "أنت تستخدم أحدث إصدار بالفعل!",
+    updateAvailable: (v) => `يتوفر إصدار جديد: ${v}`,
+    updateCheckError: "تعذر التحقق من التحديثات حاليًا.",
+    checkUpdates: "البحث عن تحديثات",
+    downloadNewVersion: "تحميل التحديث",
+    contactDev: "تواصل مع المطور",
+    settingsTitle: "إعدادات Velo",
+    saveFolderLabel: "مجلد حفظ الملفات (على الجهاز)",
+    browse: "استعراض",
+    autoCleanupTitle: "مسح النسخة المؤقتة تلقائيًا",
+    autoCleanupDesc: "يمسح الملف من مجلد Velo بعد ما المتصفح أو IDM ينزله عشان ما ياخدش مساحة مرتين.",
+    saveSettings: "حفظ الإعدادات",
+    settingsSaved: "تم حفظ الإعدادات!",
+    selectAll: "تحديد / إلغاء الكل",
+    playlistCountLabel: (n) => `قائمة تشغيل (${n} فيديو) — اختر الفيديوهات:`,
+    downloadSelected: (n) => `تحميل المحدد (${n})`,
+    cleanedBadge: "تم الحفظ على جهازك",
+    clipboardFound: "تم اكتشاف رابط في الحافظة:",
+    clipboardUse: "فحص الرابط",
+    heroTitle: "حمّل أي فيديو أو صوت أو صورة في ثوانٍ",
+    heroSub:
+      "الصق الرابط أو شاركه من يوتيوب، تيك توك، إنستجرام، فيسبوك، X وأكثر من 1000 منصة — بدون علامة مائية وبدون إعلانات.",
+    urlPlaceholder: "الصق رابط الفيديو أو الصورة هنا...",
+    paste: "لصق",
+    inspect: "فحص الرابط",
+    inspecting: "جاري الفحص...",
+    moreSites: "+1000 موقع",
+    modeVideo: "فيديو",
+    modeAudio: "صوت فقط",
+    modeImage: "صور",
+    chooseQuality: "اختر الجودة",
+    downloadNow: "تحميل الآن",
+    tabDownloads: "التحميلات",
+    engineReady: "المحرك جاهز",
+    emptyDownloads: "لا توجد تحميلات حاليًا. الصق أي رابط للبدء!",
+    preparingDownload: "جاري التجهيز... سيبدأ التحميل تلقائيًا!",
+    downloadStarted: "بدأ التحميل على جهازك!",
+    phoneModalTitle: "تشغيل Velo على الموبايل والـ Share",
+    phoneModalIntro:
+      "تقدر تفتح Velo من موبايلك (أندرويد أو آيفون) على نفس شبكة الواي فاي وتعمل Share لأي فيديو مباشرة:",
+    copy: "نسخ",
+    pasteHintMobile: "اضغط مطولًا داخل الخانة واختر لصق (المتصفح يمنع اللصق التلقائي على HTTP)",
+    copied: "تم النسخ!",
+    androidGuide:
+      "افتح الرابط في Chrome ← اضغط القائمة (⋮) ← \"تثبيت التطبيق / Install App\". بعدها Velo هيظهر تلقائيًا في قائمة الـ Share!",
+    iosGuide:
+      "افتح الرابط في Safari ← اضغط مشاركة ← \"إضافة إلى الشاشة الرئيسية\". وللـ Share المباشر اعمل Shortcut بسيط يفتح الرابط مع إضافة ?url= متبوعًا بالرابط المشارك.",
+    addedToQueue: "تمت الإضافة لقائمة التحميل!",
+    status_queued: "في الانتظار",
+    status_downloading: "جاري التحميل",
+    status_processing: "معالجة ودمج...",
+    status_completed: "مكتمل",
+    status_failed: "فشل",
+    status_cancelled: "تم الإلغاء",
+    saveFile: "حفظ الملف",
+    reDownload: "إعادة التحميل",
+    cancel: "إلغاء",
+    remove: "حذف",
+    originalQuality: "الدقة الأصلية الكاملة",
+    imagesCount: (n) => (n > 1 ? `${n} صور (ملف مضغوط ZIP)` : "صورة بأعلى جودة"),
+  },
+  en: {
+    tagline: "Ad-Free • Max Quality",
+    settingsBtn: "Settings",
+    phoneBtn: "Phone",
+    aboutBtn: "About",
+    developedBy: "Built by",
+    aboutTitle: "About Velo & Updates",
+    aboutDesc: "100% free, ad-free downloader for videos, audio, images, and playlists in maximum quality.",
+    updateIdle: "Click to check for a newer version",
+    checkingUpdates: "Checking for updates...",
+    upToDate: "You are on the latest version!",
+    updateAvailable: (v) => `New version available: ${v}`,
+    updateCheckError: "Could not check for updates right now.",
+    checkUpdates: "Check for Updates",
+    downloadNewVersion: "Download Update",
+    contactDev: "Contact Developer",
+    settingsTitle: "Velo Settings",
+    saveFolderLabel: "Downloads Folder (on device)",
+    browse: "Browse",
+    autoCleanupTitle: "Auto-delete temporary copy",
+    autoCleanupDesc: "Deletes Velo's temporary file after browser/IDM downloads it so it doesn't use double disk space.",
+    saveSettings: "Save Settings",
+    settingsSaved: "Settings saved!",
+    selectAll: "Select / Deselect All",
+    playlistCountLabel: (n) => `Playlist (${n} videos) — choose items:`,
+    downloadSelected: (n) => `Download Selected (${n})`,
+    cleanedBadge: "Saved to device",
+    clipboardFound: "Link detected in clipboard:",
+    clipboardUse: "Inspect",
+    heroTitle: "Download any video, audio, or image in seconds",
+    heroSub:
+      "Paste or share a link from YouTube, TikTok, Instagram, Facebook, X, and 1000+ platforms — no watermarks, zero ads.",
+    urlPlaceholder: "Paste video, audio, or image link here...",
+    paste: "Paste",
+    inspect: "Get Media",
+    inspecting: "Loading...",
+    moreSites: "+1000 sites",
+    modeVideo: "Video",
+    modeAudio: "Audio Only",
+    modeImage: "Images",
+    chooseQuality: "Choose Quality",
+    downloadNow: "Download Now",
+    tabDownloads: "Downloads",
+    engineReady: "Engine Ready",
+    emptyDownloads: "No downloads yet. Paste any link to start!",
+    preparingDownload: "Preparing... download will start automatically!",
+    downloadStarted: "Download started!",
+    phoneModalTitle: "Use Velo on Phone & Share Sheet",
+    phoneModalIntro:
+      "Open Velo on your Android or iPhone over the same Wi-Fi network and share directly from any app:",
+    copy: "Copy",
+    pasteHintMobile: "Long-press the box and tap Paste (browser blocks auto-paste on HTTP)",
+    copied: "Copied!",
+    androidGuide:
+      "Open the link in Chrome → menu (⋮) → \"Install App\". Velo will automatically appear in your Android Share sheet!",
+    iosGuide:
+      "Open in Safari → Share → \"Add to Home Screen\". For Share sheet integration, add a 2-step Apple Shortcut opening this URL with ?url=ShortcutInput.",
+    addedToQueue: "Added to download queue!",
+    status_queued: "Queued",
+    status_downloading: "Downloading",
+    status_processing: "Merging & Processing...",
+    status_completed: "Completed",
+    status_failed: "Failed",
+    status_cancelled: "Cancelled",
+    saveFile: "Save File",
+    reDownload: "Re-download",
+    cancel: "Cancel",
+    remove: "Remove",
+    originalQuality: "Original Full Resolution",
+    imagesCount: (n) => (n > 1 ? `${n} images (ZIP archive)` : "Highest quality image"),
+  },
+};
+
+const state = {
+  lang: localStorage.getItem("velo_lang") || "ar",
+  theme: localStorage.getItem("velo_theme") || "dark",
+  media: null,
+  mode: "video",
+  quality: "best",
+  audioFormat: "mp3",
+  jobs: [],
+  pendingAutoDownload: new Set(),
+  selectedPlaylistIndices: new Set(),
+  lastClipboardUrl: "",
+  dismissedClipboardUrl: "",
+  localIp: "127.0.0.1",
+};
+
+const $ = (id) => document.getElementById(id);
+
+function t(key) {
+  return I18N[state.lang][key] ?? key;
+}
+
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  $("iconSun").classList.toggle("hidden", state.theme !== "dark");
+  $("iconMoon").classList.toggle("hidden", state.theme === "dark");
+  localStorage.setItem("velo_theme", state.theme);
+}
+
+function applyLanguage() {
+  const isAr = state.lang === "ar";
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isAr ? "rtl" : "ltr";
+  $("langLabel").textContent = isAr ? "EN" : "عربي";
+  localStorage.setItem("velo_lang", state.lang);
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (typeof t(k) === "string") el.textContent = t(k);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.getAttribute("data-i18n-placeholder"));
+  });
+
+  if (state.media) renderQualities();
+  renderDownloads();
+}
+
+function formatDuration(sec) {
+  if (!sec || isNaN(sec)) return "";
+  const s = Math.floor(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+function proxyThumb(url) {
+  if (!url) return "/static/icons/icon-192.png";
+  return `/api/proxy-image?url=${encodeURIComponent(url)}`;
+}
+
+function setError(msg) {
+  const box = $("errorBox");
+  if (!msg) {
+    box.classList.add("hidden");
+    box.textContent = "";
+  } else {
+    box.textContent = msg;
+    box.classList.remove("hidden");
+  }
+}
+
+async function inspectLink(rawUrl) {
+  const url = (rawUrl || $("urlInput").value || "").trim();
+  if (!url) return;
+
+  $("urlInput").value = url;
+  updateClearBtn();
+  setError("");
+  $("inspectBtn").disabled = true;
+  $("inspectBtnText").textContent = t("inspecting");
+  $("inspectSpinner").classList.remove("hidden");
+
+  try {
+    const res = await fetch("/api/inspect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || "Failed to inspect link");
+    }
+    state.media = data;
+    if (data.media_type === "image") {
+      state.mode = "image";
+    } else if (data.supports_video) {
+      state.mode = "video";
+    } else {
+      state.mode = "audio";
+    }
+    renderPreview();
+  } catch (err) {
+    setError(err.message);
+    $("previewCard").classList.add("hidden");
+  } finally {
+    $("inspectBtn").disabled = false;
+    $("inspectBtnText").textContent = t("inspect");
+    $("inspectSpinner").classList.add("hidden");
+  }
+}
+
+function renderPreview() {
+  const m = state.media;
+  if (!m) return;
+
+  $("previewCard").classList.remove("hidden");
+  $("previewThumb").src = proxyThumb(m.thumbnail);
+  $("previewThumb").onerror = () => {
+    $("previewThumb").src = "/static/icons/icon-192.png";
+  };
+  $("previewPlatform").textContent = m.platform || "Web";
+
+  const dur = formatDuration(m.duration);
+  $("previewDuration").textContent = dur;
+  $("previewDuration").classList.toggle("hidden", !dur);
+
+  $("previewTitle").textContent = m.title || m.url;
+  $("previewUploader").textContent = m.uploader || "";
+
+  // Mode buttons availability
+  document.querySelectorAll(".mode-btn").forEach((btn) => {
+    const mode = btn.dataset.mode;
+    const enabled =
+      (mode === "video" && m.supports_video) ||
+      (mode === "audio" && m.supports_audio) ||
+      (mode === "image" && m.supports_image);
+    btn.disabled = !enabled;
+    btn.classList.toggle("active", mode === state.mode);
+  });
+
+  renderQualities();
+  renderPlaylist();
+}
+
+function renderPlaylist() {
+  const m = state.media;
+  const sec = $("playlistSection");
+  if (!m || !m.is_playlist || !Array.isArray(m.playlist_items)) {
+    sec.classList.add("hidden");
+    $("downloadBtnLabel").textContent = t("downloadNow");
+    return;
+  }
+
+  sec.classList.remove("hidden");
+  $("playlistHeaderTitle").textContent = t("playlistCountLabel")(m.playlist_items.length);
+  state.selectedPlaylistIndices = new Set(m.playlist_items.map((it) => it.index));
+
+  const listEl = $("playlistItems");
+  listEl.innerHTML = "";
+  m.playlist_items.forEach((it) => {
+    const row = document.createElement("label");
+    row.className = "playlist-row";
+    row.innerHTML = `
+      <input type="checkbox" checked data-idx="${it.index}" />
+      <span class="playlist-row-title">${it.index}. ${escapeHtml(it.title)}</span>
+      <span class="playlist-row-dur">${escapeHtml(formatDuration(it.duration))}</span>
+    `;
+    const cb = row.querySelector("input");
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.selectedPlaylistIndices.add(it.index);
+      else state.selectedPlaylistIndices.delete(it.index);
+      updatePlaylistCta();
+    });
+    listEl.appendChild(row);
+  });
+  updatePlaylistCta();
+}
+
+function updatePlaylistCta() {
+  if (state.media && state.media.is_playlist) {
+    $("downloadBtnLabel").textContent = t("downloadSelected")(state.selectedPlaylistIndices.size);
+  } else {
+    $("downloadBtnLabel").textContent = t("downloadNow");
+  }
+}
+
+function renderQualities() {
+  const m = state.media;
+  const grid = $("qualityGrid");
+  grid.innerHTML = "";
+
+  $("audioFormatToggle").classList.toggle("hidden", state.mode !== "audio");
+
+  let options = [];
+  if (state.mode === "video") {
+    options = (m.video_qualities || []).map((q) => ({
+      id: q.id,
+      main: state.lang === "ar" ? q.label_ar : q.label,
+      sub: q.size ? `${q.size} • MP4` : "MP4",
+    }));
+  } else if (state.mode === "audio") {
+    options = (m.audio_qualities || []).map((q) => ({
+      id: q.id,
+      main: state.lang === "ar" ? q.label_ar : q.label,
+      sub: q.size ? `${q.size} • ${state.audioFormat.toUpperCase()}` : state.audioFormat.toUpperCase(),
+    }));
+  } else {
+    const imgCountText = t("imagesCount")(m.image_count || 1);
+    options = [
+      {
+        id: "best",
+        main: t("originalQuality"),
+        sub: m.image_size ? `${m.image_size} • ${imgCountText}` : imgCountText,
+      },
+    ];
+  }
+
+  if (!options.some((o) => o.id === state.quality)) {
+    state.quality = options[0]?.id || "best";
+  }
+
+  options.forEach((opt) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = `quality-chip ${opt.id === state.quality ? "active" : ""}`;
+    chip.innerHTML = `<span class="q-main">${escapeHtml(opt.main)}</span><span class="q-sub">${escapeHtml(opt.sub)}</span>`;
+    chip.addEventListener("click", () => {
+      state.quality = opt.id;
+      renderQualities();
+    });
+    grid.appendChild(chip);
+  });
+}
+
+function triggerBrowserDownload(jobId) {
+  const url = `/api/downloads/${jobId}/file`;
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast(t("downloadStarted"));
+}
+
+async function startDownload() {
+  if (!state.media) return;
+
+  // Playlist batch download
+  if (state.media.is_playlist && Array.isArray(state.media.playlist_items)) {
+    const chosen = state.media.playlist_items.filter((it) =>
+      state.selectedPlaylistIndices.has(it.index)
+    );
+    if (!chosen.length) return;
+    const items = chosen.map((it) => ({
+      url: it.url,
+      mode: state.mode,
+      quality: state.quality,
+      audio_format: state.audioFormat,
+      format_spec: "",
+      title: it.title,
+      platform: state.media.platform || "",
+      thumbnail: it.thumbnail || state.media.thumbnail || null,
+    }));
+    try {
+      const res = await fetch("/api/downloads/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Velo-Client": CLIENT_ID },
+        body: JSON.stringify({ items }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "Batch download failed");
+      (data.jobs || []).forEach((j) => state.pendingAutoDownload.add(j.id));
+      showToast(t("preparingDownload"));
+    } catch (err) {
+      setError(err.message);
+    }
+    return;
+  }
+
+  let formatSpec = "";
+  if (state.mode === "video" && Array.isArray(state.media.video_qualities)) {
+    const selected = state.media.video_qualities.find((q) => q.id === state.quality);
+    if (selected && selected.format_spec) {
+      formatSpec = selected.format_spec;
+    }
+  }
+
+  const payload = {
+    url: state.media.url,
+    mode: state.mode,
+    quality: state.quality,
+    audio_format: state.audioFormat,
+    format_spec: formatSpec,
+    title: state.media.title || "",
+    platform: state.media.platform || "",
+    thumbnail: state.media.thumbnail || null,
+  };
+
+  try {
+    const res = await fetch("/api/downloads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Velo-Client": CLIENT_ID },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.detail || "Download failed");
+    }
+    if (data.job && data.job.id) {
+      state.pendingAutoDownload.add(data.job.id);
+    }
+    showToast(t("preparingDownload"));
+  } catch (err) {
+    setError(err.message);
+  }
+}
+
+function renderDownloads() {
+  const activeStatuses = new Set(["queued", "downloading", "processing"]);
+  $("downloadsCount").textContent = state.jobs.length;
+
+  // Auto-trigger browser / IDM download as soon as any requested job finishes
+  for (const job of state.jobs) {
+    if (state.pendingAutoDownload.has(job.id)) {
+      if (job.status === "completed") {
+        state.pendingAutoDownload.delete(job.id);
+        triggerBrowserDownload(job.id);
+      } else if (job.status === "failed" || job.status === "cancelled") {
+        state.pendingAutoDownload.delete(job.id);
+      }
+    }
+  }
+
+  const list = state.jobs;
+  const container = $("downloadsList");
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyDownloads"))}</div>`;
+    return;
+  }
+
+  const isLocalHost =
+    location.hostname === "127.0.0.1" || location.hostname === "localhost";
+
+  container.innerHTML = list
+    .map((job) => {
+      const isActive = activeStatuses.has(job.status);
+      const isDone = job.status === "completed";
+      const isFailed = job.status === "failed";
+      const statusLabel = t(`status_${job.status}`);
+      const modeBadge =
+        job.mode === "audio"
+          ? `${job.audio_format.toUpperCase()} ${job.quality}k`
+          : job.mode === "image"
+          ? t("modeImage")
+          : job.quality === "best"
+          ? "MAX MP4"
+          : `${job.quality}p MP4`;
+
+      const progressHtml = isActive
+        ? `<div class="progress-track"><div class="progress-fill" style="width:${job.percent || 0}%"></div></div>`
+        : "";
+
+      const metaDetails = isActive
+        ? `${job.percent || 0}% ${job.speed ? "• " + job.speed : ""} ${job.eta ? "• " + job.eta : ""}`
+        : job.filesize || (isFailed ? job.error : "");
+
+      const actionsHtml = isActive
+        ? `<button class="btn-sm-danger" onclick="deleteJob('${job.id}')">${escapeHtml(t("cancel"))}</button>`
+        : `
+          <button class="btn-sm-primary" onclick="redownloadJob('${job.id}')">${escapeHtml(t("reDownload"))}</button>
+          <button class="btn-sm-ghost" onclick="deleteJob('${job.id}')">✕</button>
+        `;
+
+      return `
+        <div class="job-card">
+          <img class="job-thumb" src="${proxyThumb(job.thumbnail)}" onerror="this.src='/static/icons/icon-192.png'" alt="" />
+          <div class="job-body">
+            <div class="job-head">
+              <span class="job-title" title="${escapeHtml(job.title)}">${escapeHtml(job.title)}</span>
+            </div>
+            <div class="job-tags">
+              <span class="tag">${escapeHtml(job.platform)}</span>
+              <span class="tag">${escapeHtml(modeBadge)}</span>
+              <span class="tag ${isDone ? "tag-done" : isFailed ? "tag-err" : ""}">${escapeHtml(statusLabel)}</span>
+              ${metaDetails ? `<span>${escapeHtml(metaDetails)}</span>` : ""}
+            </div>
+            ${progressHtml}
+          </div>
+          <div class="job-actions">${actionsHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+window.deleteJob = async function (jobId) {
+  await fetch(`/api/downloads/${jobId}`, {
+    method: "DELETE",
+    headers: { "X-Velo-Client": CLIENT_ID },
+  });
+};
+
+window.redownloadJob = async function (jobId) {
+  const job = state.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  if (job.status === "completed" && !job.file_cleaned) {
+    triggerBrowserDownload(job.id);
+    return;
+  }
+  try {
+    const res = await fetch("/api/downloads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Velo-Client": CLIENT_ID },
+      body: JSON.stringify({
+        url: job.url,
+        mode: job.mode,
+        quality: job.quality,
+        audio_format: job.audio_format || "mp3",
+        format_spec: job.format_spec || "",
+        title: job.title || "",
+        platform: job.platform || "",
+        thumbnail: job.thumbnail || null,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.job && data.job.id) {
+      state.pendingAutoDownload.add(data.job.id);
+      showToast(t("preparingDownload"));
+    }
+  } catch {}
+};
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateClearBtn() {
+  const hasVal = $("urlInput").value.trim().length > 0;
+  $("clearBtn").classList.toggle("hidden", !hasVal);
+  $("pasteBtn").classList.toggle("hidden", hasVal);
+}
+
+// Clipboard auto-detection
+async function checkClipboard() {
+  if (!navigator.clipboard || !navigator.clipboard.readText) return;
+  try {
+    const text = (await navigator.clipboard.readText()).trim();
+    const match = text.match(/https?:\/\/[^\s<>"]+/i);
+    if (!match) return;
+    const foundUrl = match[0];
+    if (
+      foundUrl === state.dismissedClipboardUrl ||
+      foundUrl === $("urlInput").value.trim() ||
+      foundUrl.includes(location.host)
+    ) {
+      return;
+    }
+    state.lastClipboardUrl = foundUrl;
+    $("clipboardPreview").textContent = foundUrl;
+    $("clipboardBanner").classList.remove("hidden");
+  } catch {
+    // Clipboard permission not granted yet; silent ignore
+  }
+}
+
+// SSE connection for real-time updates (isolated per client)
+function connectStream() {
+  const es = new EventSource(`/api/downloads/stream?client_id=${encodeURIComponent(CLIENT_ID)}`);
+  es.onmessage = (evt) => {
+    try {
+      const data = JSON.parse(evt.data);
+      if (Array.isArray(data.jobs)) {
+        state.jobs = data.jobs;
+        renderDownloads();
+      }
+    } catch {}
+  };
+  es.onerror = () => {
+    es.close();
+    setTimeout(connectStream, 3000);
+  };
+}
+
+// Handle PWA Web Share Target / iOS Shortcut query parameters (?url=... or ?text=...)
+function handleIncomingShare() {
+  const params = new URLSearchParams(location.search);
+  const shared = params.get("url") || params.get("text") || "";
+  if (shared) {
+    const match = shared.match(/https?:\/\/[^\s<>"]+/i);
+    const clean = match ? match[0] : shared;
+    history.replaceState({}, "", "/");
+    if (clean) {
+      inspectLink(clean);
+    }
+  }
+}
+
+async function fetchHealth() {
+  try {
+    const res = await fetch("/api/health");
+    const data = await res.json();
+    if (data.local_ip) {
+      state.localIp = data.local_ip;
+      const port = location.port || "8765";
+      $("lanUrl").textContent = `http://${data.local_ip}:${port}`;
+    }
+  } catch {}
+}
+
+// Event Listeners
+$("inspectForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  inspectLink();
+});
+
+$("urlInput").addEventListener("input", updateClearBtn);
+
+// Auto-inspect immediately when user pastes via mobile keyboard
+$("urlInput").addEventListener("paste", () => {
+  setTimeout(() => {
+    const val = $("urlInput").value.trim();
+    updateClearBtn();
+    if (val && /^https?:\/\//i.test(val)) {
+      inspectLink(val);
+    }
+  }, 50);
+});
+
+$("pasteBtn").addEventListener("click", async () => {
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        $("urlInput").value = txt.trim();
+        updateClearBtn();
+        inspectLink(txt.trim());
+        return;
+      }
+    } catch {}
+  }
+  $("urlInput").focus();
+  $("urlInput").select();
+  showToast(t("pasteHintMobile"));
+});
+
+$("clearBtn").addEventListener("click", () => {
+  $("urlInput").value = "";
+  updateClearBtn();
+  setError("");
+  $("previewCard").classList.add("hidden");
+  $("urlInput").focus();
+});
+
+$("clipboardUseBtn").addEventListener("click", () => {
+  $("clipboardBanner").classList.add("hidden");
+  state.dismissedClipboardUrl = state.lastClipboardUrl;
+  inspectLink(state.lastClipboardUrl);
+});
+
+$("clipboardDismissBtn").addEventListener("click", () => {
+  $("clipboardBanner").classList.add("hidden");
+  state.dismissedClipboardUrl = state.lastClipboardUrl;
+});
+
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll(".mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderQualities();
+  });
+});
+
+document.querySelectorAll(".fmt-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.audioFormat = btn.dataset.fmt;
+    document.querySelectorAll(".fmt-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderQualities();
+  });
+});
+
+$("downloadBtn").addEventListener("click", startDownload);
+
+$("toggleAllPlaylistBtn").addEventListener("click", () => {
+  if (!state.media || !state.media.playlist_items) return;
+  const allSelected = state.selectedPlaylistIndices.size === state.media.playlist_items.length;
+  const cbs = $("playlistItems").querySelectorAll("input[type='checkbox']");
+  state.selectedPlaylistIndices.clear();
+  cbs.forEach((cb) => {
+    cb.checked = !allSelected;
+    if (!allSelected) state.selectedPlaylistIndices.add(Number(cb.dataset.idx));
+  });
+  updatePlaylistCta();
+});
+
+async function loadSettingsUI() {
+  try {
+    const res = await fetch("/api/settings");
+    const s = await res.json();
+    $("downloadsDirInput").value = s.downloads_dir || "";
+    $("autoCleanupCheck").checked = s.auto_cleanup !== false;
+  } catch {}
+}
+
+$("settingsBtn").addEventListener("click", async () => {
+  await loadSettingsUI();
+  $("settingsModal").classList.remove("hidden");
+});
+
+$("closeSettingsModal").addEventListener("click", () => {
+  $("settingsModal").classList.add("hidden");
+});
+
+$("settingsModal").addEventListener("click", (e) => {
+  if (e.target === $("settingsModal")) $("settingsModal").classList.add("hidden");
+});
+
+$("browseFolderBtn").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/settings/browse-folder", { method: "POST" });
+    const data = await res.json();
+    if (data.path) {
+      $("downloadsDirInput").value = data.path;
+      showToast(t("settingsSaved"));
+    }
+  } catch {}
+});
+
+$("saveSettingsBtn").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        downloads_dir: $("downloadsDirInput").value.trim(),
+        auto_cleanup: $("autoCleanupCheck").checked,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || "Error");
+    }
+    $("settingsModal").classList.add("hidden");
+    showToast(t("settingsSaved"));
+  } catch (err) {
+    showToast(err.message);
+  }
+});
+
+$("themeBtn").addEventListener("click", () => {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyTheme();
+});
+
+$("langBtn").addEventListener("click", () => {
+  state.lang = state.lang === "ar" ? "en" : "ar";
+  applyLanguage();
+});
+
+$("phoneBtn").addEventListener("click", () => {
+  $("phoneModal").classList.remove("hidden");
+});
+
+$("closePhoneModal").addEventListener("click", () => {
+  $("phoneModal").classList.add("hidden");
+});
+
+$("phoneModal").addEventListener("click", (e) => {
+  if (e.target === $("phoneModal")) $("phoneModal").classList.add("hidden");
+});
+
+$("copyLanBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("lanUrl").textContent);
+    showToast(t("copied"));
+  } catch {}
+});
+
+window.addEventListener("focus", checkClipboard);
+
+// Register PWA service worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+// About, Developer Info & Update Checker
+function renderDeveloperInfo() {
+  const currentVer =
+    window.VeloAndroid && typeof window.VeloAndroid.getAppVersion === "function"
+      ? window.VeloAndroid.getAppVersion()
+      : APP_VERSION;
+  $("footerDevName").textContent = DEVELOPER_INFO.name;
+  $("aboutDevName").textContent = DEVELOPER_INFO.name;
+  $("footerVersion").textContent = `v${currentVer}`;
+  $("aboutVersionText").textContent = `v${currentVer}`;
+
+  const linksHtml = (DEVELOPER_INFO.socials || [])
+    .filter((s) => s.url)
+    .map(
+      (s) =>
+        `<a class="social-pill" href="${escapeHtml(s.url)}" target="_blank" rel="noopener"><span>${s.icon || "🔗"}</span><span>${escapeHtml(s.label)}</span></a>`
+    )
+    .join("");
+  $("footerSocials").innerHTML = linksHtml;
+  $("aboutSocials").innerHTML = linksHtml;
+}
+
+function compareSemver(a, b) {
+  const pa = String(a).replace(/^v/i, "").split(".").map(Number);
+  const pb = String(b).replace(/^v/i, "").split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
+
+async function checkForUpdates() {
+  // If running inside Velo Android APK, trigger native update dialog too
+  if (window.VeloAndroid && typeof window.VeloAndroid.checkForUpdates === "function") {
+    window.VeloAndroid.checkForUpdates();
+  }
+  const statusEl = $("updateStatusText");
+  const dlLink = $("downloadUpdateLink");
+  statusEl.textContent = t("checkingUpdates");
+  dlLink.classList.add("hidden");
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
+    if (res.status === 404) {
+      statusEl.textContent = t("upToDate");
+      return;
+    }
+    if (!res.ok) throw new Error("GitHub API error");
+    const rel = await res.json();
+    const latestTag = rel.tag_name || "";
+    const currentVer =
+      window.VeloAndroid && typeof window.VeloAndroid.getAppVersion === "function"
+        ? window.VeloAndroid.getAppVersion()
+        : APP_VERSION;
+
+    if (latestTag && compareSemver(latestTag, currentVer) > 0) {
+      statusEl.textContent = t("updateAvailable")(latestTag);
+      const apkAsset = (rel.assets || []).find((a) => a.name.endsWith(".apk"));
+      dlLink.href = apkAsset ? apkAsset.browser_download_url : rel.html_url;
+      dlLink.classList.remove("hidden");
+    } else {
+      statusEl.textContent = t("upToDate");
+    }
+  } catch {
+    statusEl.textContent = t("updateCheckError");
+  }
+}
+
+$("aboutBtn").addEventListener("click", () => {
+  $("aboutModal").classList.remove("hidden");
+});
+$("closeAboutModal").addEventListener("click", () => {
+  $("aboutModal").classList.add("hidden");
+});
+$("aboutModal").addEventListener("click", (e) => {
+  if (e.target === $("aboutModal")) $("aboutModal").classList.add("hidden");
+});
+$("checkUpdateBtn").addEventListener("click", checkForUpdates);
+
+// Hide local-only Settings & Phone LAN buttons when accessed via public HTTPS domain
+if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+  $("settingsBtn").classList.add("hidden");
+  if (location.protocol === "https:") {
+    $("phoneBtn").classList.add("hidden");
+  }
+}
+
+// Init
+renderDeveloperInfo();
+applyTheme();
+applyLanguage();
+updateClearBtn();
+fetchHealth();
+connectStream();
+handleIncomingShare();

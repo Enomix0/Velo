@@ -1,0 +1,9 @@
+.venv/
+downloads/
+__pycache__/
+*.pyc
+.git/
+settings.json
+*.bat
+*.vbs
+*.lnk
