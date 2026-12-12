@@ -537,11 +537,18 @@ async function startDownload() {
   }
 
   let formatSpec = "";
+  let directUrl = "";
   if (state.mode === "video" && Array.isArray(state.media.video_qualities)) {
     const selected = state.media.video_qualities.find((q) => q.id === state.quality);
-    if (selected && selected.format_spec) {
-      formatSpec = selected.format_spec;
+    if (selected) {
+      if (selected.format_spec) formatSpec = selected.format_spec;
+      if (selected.direct_url) directUrl = selected.direct_url;
     }
+  } else if (state.mode === "audio" && Array.isArray(state.media.audio_qualities)) {
+    const selected = state.media.audio_qualities.find((q) => q.id === state.quality);
+    if (selected && selected.direct_url) directUrl = selected.direct_url;
+  } else if (state.mode === "image" && state.media.thumbnail) {
+    directUrl = state.media.thumbnail;
   }
 
   const payload = {
@@ -550,6 +557,7 @@ async function startDownload() {
     quality: state.quality,
     audio_format: state.audioFormat,
     format_spec: formatSpec,
+    direct_url: directUrl,
     title: state.media.title || "",
     platform: state.media.platform || "",
     thumbnail: state.media.thumbnail || null,
@@ -569,6 +577,25 @@ async function startDownload() {
     const data = await res.json();
     if (!res.ok) {
       throw new Error(data.detail || "Download failed");
+    }
+    if (data.direct_download_url) {
+      const a = document.createElement("a");
+      a.href = data.direct_download_url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.download = "";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      if (data.job) {
+        state.jobs = [data.job, ...state.jobs.filter((j) => j.id !== data.job.id)].slice(0, 50);
+        try {
+          localStorage.setItem("velo_cloud_jobs", JSON.stringify(state.jobs));
+        } catch {}
+        renderDownloads();
+      }
+      showToast(t("downloadStarted"));
+      return;
     }
     if (data.job && data.job.id) {
       state.pendingAutoDownload.add(data.job.id);
@@ -693,6 +720,11 @@ window.playJob = function (jobId) {
     window.VeloAndroid.openFile(jobId);
     return;
   }
+  const job = state.jobs.find((j) => j.id === jobId);
+  if (job && job.direct_url) {
+    window.open(job.direct_url, "_blank", "noopener");
+    return;
+  }
   window.open(`/api/downloads/${jobId}/file`, "_blank");
 };
 
@@ -709,6 +741,17 @@ window.openDeleteConfirm = function (ids) {
 };
 
 async function executeDeleteJobs(ids, deleteFile) {
+  const idSet = new Set(ids);
+  const isCloudDirect = state.jobs.some((j) => idSet.has(j.id) && j.direct_url);
+  if (isCloudDirect) {
+    state.jobs = state.jobs.filter((j) => !idSet.has(j.id));
+    ids.forEach((id) => state.selectedJobIds.delete(id));
+    try {
+      localStorage.setItem("velo_cloud_jobs", JSON.stringify(state.jobs));
+    } catch {}
+    renderDownloads();
+    return;
+  }
   for (const jobId of ids) {
     state.selectedJobIds.delete(jobId);
     if (IS_NATIVE_OFFLINE) {
@@ -857,6 +900,9 @@ function connectStream() {
     } catch {}
     return;
   }
+  if (location.hostname.endsWith(".vercel.app")) {
+    return;
+  }
   const es = new EventSource(`/api/downloads/stream?client_id=${encodeURIComponent(CLIENT_ID)}`);
   es.onmessage = (evt) => {
     try {
@@ -891,6 +937,15 @@ async function fetchHealth() {
   try {
     const res = await fetch("/api/health");
     const data = await res.json();
+    if (data.runtime === "vercel") {
+      try {
+        const saved = JSON.parse(localStorage.getItem("velo_cloud_jobs") || "[]");
+        if (Array.isArray(saved) && saved.length) {
+          state.jobs = saved;
+          renderDownloads();
+        }
+      } catch {}
+    }
     if (data.local_ip) {
       state.localIp = data.local_ip;
       const port = location.port || "8765";

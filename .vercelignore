@@ -1,0 +1,11 @@
+.venv
+downloads
+android
+.git
+.desloppify
+*.bat
+*.vbs
+*.lnk
+DEPLOY.md
+settings.json
+backend

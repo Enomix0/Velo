@@ -9,4 +9,7 @@ settings.json
 DEPLOY.md
 .desloppify/
 scorecard.png
+.vercel/
 
+
+.vercel
