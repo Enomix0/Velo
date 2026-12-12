@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        loadPersistedJobs()
 
         // Initialize embedded yt-dlp + FFmpeg in background immediately
         thread {
@@ -200,14 +201,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun loadPersistedJobs() {
+        try {
+            val prefs = getSharedPreferences("velo_prefs", Context.MODE_PRIVATE)
+            val raw = prefs.getString("jobs_history", null) ?: return
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val id = obj.optString("id")
+                if (id.isNotEmpty()) {
+                    if (obj.optString("status") in listOf("queued", "downloading")) {
+                        obj.put("status", "failed")
+                        obj.put("error", "Interrupted")
+                    }
+                    jobs[id] = obj
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun savePersistedJobs() {
+        try {
+            val sorted = jobs.values.sortedByDescending { it.optDouble("created_at", 0.0) }.take(50)
+            val arr = JSONArray()
+            for (j in sorted) arr.put(j)
+            getSharedPreferences("velo_prefs", Context.MODE_PRIVATE)
+                .edit()
+                .putString("jobs_history", arr.toString())
+                .apply()
+        } catch (_: Exception) {
+        }
+    }
+
     private fun buildJobsPayload(): String {
-        val sorted = jobs.values.sortedByDescending { it.optDouble("created_at", 0.0) }
+        val sorted = jobs.values.sortedByDescending { it.optDouble("created_at", 0.0) }.take(50)
         val arr = JSONArray()
         for (j in sorted) arr.put(j)
         return JSONObject().put("jobs", arr).toString()
     }
 
     private fun broadcastJobs() {
+        savePersistedJobs()
         val quoted = JSONObject.quote(buildJobsPayload())
         runOnUiThread {
             webView.evaluateJavascript("window.onVeloLocalJobs && window.onVeloLocalJobs($quoted);", null)

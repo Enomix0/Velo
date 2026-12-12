@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1"></div>
@@ -139,6 +139,24 @@
         <span class="pill">X</span>
         <span class="pill">Pinterest</span>
         <span class="pill pill-accent" data-i18n="moreSites">+1000 موقع</span>
+      </div>
+    </section>
+
+    <!-- Skeleton Preview (shown while inspecting URL) -->
+    <section id="previewSkeleton" class="preview-card glass hidden" aria-hidden="true">
+      <div class="preview-top">
+        <div class="skeleton skel-thumb"></div>
+        <div class="preview-meta">
+          <div class="skeleton skel-line skel-title"></div>
+          <div class="skeleton skel-line skel-sub"></div>
+          <div class="skeleton skel-pills"></div>
+        </div>
+      </div>
+      <div class="quality-grid">
+        <div class="skeleton skel-chip"></div>
+        <div class="skeleton skel-chip"></div>
+        <div class="skeleton skel-chip"></div>
+        <div class="skeleton skel-chip"></div>
       </div>
     </section>
 
@@ -359,6 +377,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

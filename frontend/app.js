@@ -1,4 +1,4 @@
-const APP_VERSION = "2.2.0";
+const APP_VERSION = "2.2.1";
 const GITHUB_REPO = "Enomix0/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
@@ -292,6 +292,8 @@ function setError(msg) {
   }
 }
 
+const _inspectCache = new Map();
+
 async function inspectLink(rawUrl) {
   const url = (rawUrl || $("urlInput").value || "").trim();
   if (!url) return;
@@ -299,9 +301,26 @@ async function inspectLink(rawUrl) {
   $("urlInput").value = url;
   updateClearBtn();
   setError("");
+
+  // Client-side 3-min cache for instant repeat inspection
+  const cached = _inspectCache.get(url);
+  if (cached && Date.now() - cached.ts < 180000) {
+    state.media = cached.data;
+    state.mode =
+      cached.data.media_type === "image"
+        ? "image"
+        : cached.data.supports_video
+        ? "video"
+        : "audio";
+    renderPreview();
+    return;
+  }
+
   $("inspectBtn").disabled = true;
   $("inspectBtnText").textContent = t("inspecting");
   $("inspectSpinner").classList.remove("hidden");
+  $("previewCard").classList.add("hidden");
+  $("previewSkeleton").classList.remove("hidden");
 
   try {
     let data;
@@ -318,6 +337,10 @@ async function inspectLink(rawUrl) {
         throw new Error(data.detail || "Failed to inspect link");
       }
     }
+    if (_inspectCache.size >= 15) {
+      _inspectCache.delete(_inspectCache.keys().next().value);
+    }
+    _inspectCache.set(url, { ts: Date.now(), data });
     state.media = data;
     if (data.media_type === "image") {
       state.mode = "image";
@@ -331,6 +354,7 @@ async function inspectLink(rawUrl) {
     setError(err.message);
     $("previewCard").classList.add("hidden");
   } finally {
+    $("previewSkeleton").classList.add("hidden");
     $("inspectBtn").disabled = false;
     $("inspectBtnText").textContent = t("inspect");
     $("inspectSpinner").classList.add("hidden");
@@ -625,7 +649,7 @@ function renderDownloads() {
         <div class="job-card ${isSelected ? "selected" : ""}">
           <input type="checkbox" class="job-check" ${isSelected ? "checked" : ""} onchange="toggleJobSelect('${job.id}', this.checked)" />
           <div class="job-thumb-box ${isDone ? "playable" : ""}" ${isDone ? `onclick="playJob('${job.id}')"` : ""}>
-            <img class="job-thumb" src="${proxyThumb(job.thumbnail)}" onerror="this.src='${IS_NATIVE_OFFLINE ? "icons/icon-192.png" : "/static/icons/icon-192.png"}'" alt="" />
+            <img class="job-thumb" loading="lazy" decoding="async" width="78" height="54" src="${proxyThumb(job.thumbnail)}" onerror="this.src='${IS_NATIVE_OFFLINE ? "icons/icon-192.png" : "/static/icons/icon-192.png"}'" alt="" />
             ${playOverlayHtml}
           </div>
           <div class="job-body">

@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import socket
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 import yt_dlp
@@ -279,9 +281,29 @@ async def api_open_folder(job_id: str, request: Request) -> dict[str, Any]:
     return {"ok": False, "path": str(fp)}
 
 
+def _is_safe_public_url(url: str) -> bool:
+    """Block SSRF attempts targeting localhost or private LAN IPs."""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return False
+        host = parsed.hostname.lower()
+        if host in ("localhost", "127.0.0.1", "::1", "0.0.0.0"):
+            return False
+        try:
+            ip = ipaddress.ip_address(host)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                return False
+        except ValueError:
+            pass
+        return True
+    except Exception:
+        return False
+
+
 @app.get("/api/proxy-image")
 async def api_proxy_image(url: str = Query(...)) -> Response:
-    if not url.lower().startswith(("http://", "https://")):
+    if not _is_safe_public_url(url):
         raise HTTPException(status_code=400, detail="Invalid URL")
     try:
         async with httpx.AsyncClient(follow_redirects=True, timeout=10.0) as client:
@@ -294,10 +316,12 @@ async def api_proxy_image(url: str = Query(...)) -> Response:
             ctype = resp.headers.get("content-type", "image/jpeg")
             if not ctype.startswith("image/"):
                 raise HTTPException(status_code=400, detail="Not an image")
+            if len(resp.content) > 5 * 1024 * 1024:
+                raise HTTPException(status_code=413, detail="Image too large")
             return Response(
                 content=resp.content,
                 media_type=ctype,
-                headers={"Cache-Control": "public, max-age=3600"},
+                headers={"Cache-Control": "public, max-age=86400"},
             )
     except HTTPException:
         raise

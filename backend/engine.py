@@ -67,6 +67,12 @@ AUDIO_BITRATES = ["320", "128"]
 
 URL_REGEX = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 
+# Tier-S in-memory TTL cache for inspect_url (5 min, max 50 entries)
+_INSPECT_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+_INSPECT_CACHE_LOCK = threading.Lock()
+_INSPECT_CACHE_TTL = 300.0
+_INSPECT_CACHE_MAX = 50
+
 
 def extract_first_url(raw: str) -> str:
     """Extract the first http(s) URL from shared text (e.g. TikTok/IG share sheet text)."""
@@ -258,10 +264,27 @@ def _inspect_with_gallery_dl(url: str) -> dict[str, Any] | None:
 
 
 def inspect_url(raw_url: str) -> dict[str, Any]:
-    """Inspect a media URL (single item or playlist) and return metadata + available qualities."""
+    """Inspect a media URL (single item or playlist) with a 5-min TTL cache."""
     url = extract_first_url(raw_url)
     if not url or not url.lower().startswith(("http://", "https://")):
         raise ValueError("الرابط غير صالح. تأكد من لصق رابط يبدأ بـ http:// أو https://")
+
+    now = time.time()
+    with _INSPECT_CACHE_LOCK:
+        cached = _INSPECT_CACHE.get(url)
+        if cached and (now - cached[0]) < _INSPECT_CACHE_TTL:
+            return cached[1]
+
+    result = _inspect_url_uncached(url)
+    with _INSPECT_CACHE_LOCK:
+        if len(_INSPECT_CACHE) >= _INSPECT_CACHE_MAX:
+            oldest_key = min(_INSPECT_CACHE, key=lambda k: _INSPECT_CACHE[k][0])
+            _INSPECT_CACHE.pop(oldest_key, None)
+        _INSPECT_CACHE[url] = (time.time(), result)
+    return result
+
+
+def _inspect_url_uncached(url: str) -> dict[str, Any]:
 
     # Quick playlist detection (e.g. YouTube playlist?list=... or SoundCloud set)
     is_explicit_playlist = ("list=" in url and ("/playlist" in url or "watch?v=" not in url)) or "/sets/" in url
