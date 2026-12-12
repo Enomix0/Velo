@@ -1349,6 +1349,9 @@ if (IS_NATIVE_OFFLINE || (location.hostname !== "127.0.0.1" && location.hostname
 if (window.VeloAndroid) {
   const apkBtn = $("androidApkBtn");
   if (apkBtn) apkBtn.classList.add("hidden");
+} else {
+  const updateBox = $("updateBox");
+  if (updateBox) updateBox.classList.add("hidden");
 }
 
 // Init
