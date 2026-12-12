@@ -1328,6 +1328,53 @@ html[data-theme="light"] .error-box {
   color: var(--text);
 }
 
+/* Android App Info Modal */
+.apk-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.apk-spec-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.apk-spec-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.apk-spec-item strong {
+  font-size: 0.86rem;
+  color: var(--text);
+}
+
+.apk-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(148, 163, 184, 0.07);
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.apk-features li::before {
+  content: "✓ ";
+  color: var(--accent-1);
+  font-weight: 800;
+}
+
 /* Spinner & Toast */
 .spinner {
   width: 17px;

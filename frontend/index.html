@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1"></div>
@@ -31,14 +31,14 @@
       </div>
 
       <div class="topbar-actions">
-        <a id="androidApkBtn" class="icon-btn" href="https://github.com/Enomix0/Velo/releases/latest/download/Velo.apk" target="_blank" rel="noopener" title="Download Android App">
+        <button id="androidApkBtn" type="button" class="icon-btn" title="Download Android App">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
           <span class="btn-label" data-i18n="androidAppBtn">تطبيق أندرويد</span>
-        </a>
+        </button>
 
         <button id="settingsBtn" class="icon-btn" title="Settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -258,6 +258,56 @@
     </footer>
   </div>
 
+  <!-- Android App Download Modal -->
+  <div id="androidModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 data-i18n="apkModalTitle">تطبيق Velo للأندرويد</h3>
+        <button id="closeAndroidModal" class="btn-sm-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="about-hero">
+          <img src="icons/icon-192.png?v=8" alt="Velo" class="about-logo" />
+          <div>
+            <strong class="about-app-name">Velo for Android</strong>
+            <div class="about-version" id="apkModalVersion">v2.3.2</div>
+          </div>
+        </div>
+
+        <div class="apk-specs">
+          <div class="apk-spec-item">
+            <span class="apk-spec-label" data-i18n="apkSizeLabel">الحجم</span>
+            <strong id="apkModalSize" dir="ltr">54.4 MB</strong>
+          </div>
+          <div class="apk-spec-item">
+            <span class="apk-spec-label" data-i18n="apkReqLabel">النظام</span>
+            <strong dir="ltr">Android 7.0+</strong>
+          </div>
+          <div class="apk-spec-item">
+            <span class="apk-spec-label" data-i18n="apkPriceLabel">السعر</span>
+            <strong data-i18n="apkFree">مجاني 100%</strong>
+          </div>
+        </div>
+
+        <ul class="apk-features">
+          <li data-i18n="apkFeat1">يعمل بشكل مستقل بالكامل على موبايلك بدون الحاجة لسيرفر.</li>
+          <li data-i18n="apkFeat2">يدعم قائمة المشاركة (Share) من تيك توك، إنستجرام، فيسبوك ويوتيوب.</li>
+          <li data-i18n="apkFeat3">يحفظ الفيديوهات والصور مباشرة في الاستوديو (Download/Velo) بدون إعلانات.</li>
+          <li data-i18n="apkFeat4">تحديثات تلقائية داخل التطبيق عند صدور أي نسخة جديدة.</li>
+        </ul>
+
+        <a id="apkDownloadCta" href="https://github.com/Enomix0/Velo/releases/latest/download/Velo.apk" class="download-cta" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span data-i18n="apkDownloadNow">تنزيل Velo.apk الآن</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Delete Confirmation Modal -->
   <div id="deleteModal" class="modal-backdrop hidden">
     <div class="modal-card glass">
@@ -368,6 +418,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

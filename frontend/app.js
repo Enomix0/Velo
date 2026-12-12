@@ -35,6 +35,16 @@ const I18N = {
   ar: {
     tagline: "بدون إعلانات • أعلى جودة",
     androidAppBtn: "تطبيق أندرويد",
+    apkModalTitle: "تطبيق Velo للأندرويد",
+    apkSizeLabel: "الحجم",
+    apkReqLabel: "النظام",
+    apkPriceLabel: "السعر",
+    apkFree: "مجاني 100%",
+    apkFeat1: "يعمل بشكل مستقل بالكامل على موبايلك بدون الحاجة لسيرفر.",
+    apkFeat2: "يدعم قائمة المشاركة (Share) من تيك توك، إنستجرام، فيسبوك ويوتيوب.",
+    apkFeat3: "يحفظ الفيديوهات والصور مباشرة في الاستوديو (Download/Velo) بدون إعلانات.",
+    apkFeat4: "تحديثات تلقائية داخل التطبيق عند صدور أي نسخة جديدة.",
+    apkDownloadNow: "تنزيل Velo.apk الآن",
     settingsBtn: "الإعدادات",
     phoneBtn: "الموبايل",
     aboutBtn: "حول",
@@ -117,6 +127,16 @@ const I18N = {
   en: {
     tagline: "Ad-Free • Max Quality",
     androidAppBtn: "Android App",
+    apkModalTitle: "Velo for Android",
+    apkSizeLabel: "Size",
+    apkReqLabel: "Requires",
+    apkPriceLabel: "Price",
+    apkFree: "100% Free",
+    apkFeat1: "Runs 100% standalone on your phone — no server required.",
+    apkFeat2: "Native Android Share sheet support for TikTok, Instagram, Facebook & YouTube.",
+    apkFeat3: "Saves videos, audio & images directly to Gallery (Download/Velo) with zero ads.",
+    apkFeat4: "Built-in automatic update checker for new releases.",
+    apkDownloadNow: "Download Velo.apk Now",
     settingsBtn: "Settings",
     phoneBtn: "Phone",
     aboutBtn: "About",
@@ -1219,6 +1239,33 @@ async function checkForUpdates() {
 
 $("aboutBtn").addEventListener("click", () => {
   $("aboutModal").classList.remove("hidden");
+});
+
+// Android App Info Modal (fetches latest release size & version live from GitHub)
+let _apkMetaLoaded = false;
+async function openAndroidModal() {
+  $("androidModal").classList.remove("hidden");
+  if (_apkMetaLoaded) return;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`);
+    if (!res.ok) return;
+    const rel = await res.json();
+    if (rel.tag_name) $("apkModalVersion").textContent = rel.tag_name;
+    const apk = (rel.assets || []).find((a) => a.name.endsWith(".apk"));
+    if (apk) {
+      if (apk.size) $("apkModalSize").textContent = `${(apk.size / 1048576).toFixed(1)} MB`;
+      if (apk.browser_download_url) $("apkDownloadCta").href = apk.browser_download_url;
+    }
+    _apkMetaLoaded = true;
+  } catch {}
+}
+
+$("androidApkBtn").addEventListener("click", openAndroidModal);
+$("closeAndroidModal").addEventListener("click", () => {
+  $("androidModal").classList.add("hidden");
+});
+$("androidModal").addEventListener("click", (e) => {
+  if (e.target === $("androidModal")) $("androidModal").classList.add("hidden");
 });
 $("closeAboutModal").addEventListener("click", () => {
   $("aboutModal").classList.add("hidden");
