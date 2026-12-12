@@ -304,6 +304,7 @@ async def api_proxy_image(url: str = Query(...)) -> Response:
 # Serve PWA & Frontend
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+    app.mount("/icons", StaticFiles(directory=str(FRONTEND_DIR / "icons")), name="icons")
 
 
 @app.get("/manifest.json")
@@ -316,6 +317,16 @@ async def service_worker() -> FileResponse:
     return FileResponse(str(FRONTEND_DIR / "sw.js"), media_type="application/javascript")
 
 
+@app.get("/styles.css")
+async def styles_css() -> FileResponse:
+    return FileResponse(str(FRONTEND_DIR / "styles.css"), media_type="text/css")
+
+
+@app.get("/app.js")
+async def app_js() -> FileResponse:
+    return FileResponse(str(FRONTEND_DIR / "app.js"), media_type="application/javascript")
+
+
 @app.get("/")
 async def index() -> FileResponse:
     return FileResponse(str(FRONTEND_DIR / "index.html"))
@@ -325,4 +336,5 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("PORT") or os.environ.get("VELO_PORT") or "8765")
-    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
+    host = os.environ.get("VELO_HOST", "0.0.0.0")  # nosec B104
+    uvicorn.run("main:app", host=host, port=port, reload=False)

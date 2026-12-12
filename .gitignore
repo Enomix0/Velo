@@ -1,0 +1,12 @@
+.venv/
+downloads/
+__pycache__/
+*.pyc
+settings.json
+*.bat
+*.vbs
+*.lnk
+DEPLOY.md
+.desloppify/
+scorecard.png
+

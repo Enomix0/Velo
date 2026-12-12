@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import re
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 import threading
 import time
@@ -13,16 +14,25 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 import imageio_ffmpeg
 import yt_dlp
+
+logger = logging.getLogger("velo")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DOWNLOADS_DIR = BASE_DIR / "downloads"
 HISTORY_FILE = DOWNLOADS_DIR / "history.json"
 SETTINGS_FILE = BASE_DIR / "settings.json"
 DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _atomic_write_json(path: Path, data: Any) -> None:
+    """Write JSON atomically via temp file + replace to avoid corruption."""
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def load_settings() -> dict[str, Any]:
@@ -35,8 +45,8 @@ def load_settings() -> dict[str, Any]:
             saved = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
             if isinstance(saved, dict):
                 defaults.update(saved)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Failed to load settings: %s", exc)
     Path(defaults["downloads_dir"]).mkdir(parents=True, exist_ok=True)
     return defaults
 
@@ -49,7 +59,7 @@ def save_settings(updates: dict[str, Any]) -> dict[str, Any]:
         current["downloads_dir"] = str(target)
     if "auto_cleanup" in updates:
         current["auto_cleanup"] = bool(updates["auto_cleanup"])
-    SETTINGS_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    _atomic_write_json(SETTINGS_FILE, current)
     return current
 
 COMMON_VIDEO_HEIGHTS = [2160, 1440, 1080, 720, 480, 360, 240]
@@ -101,7 +111,7 @@ def _label_for_height(height: int) -> str:
 def _probe_video_dimensions(ffmpeg_path: str, filepath: Path) -> tuple[int, int]:
     """Read actual (width, height) from a downloaded video file via ffmpeg."""
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec B603
             [ffmpeg_path, "-i", str(filepath)],
             capture_output=True,
             text=True,
@@ -115,8 +125,8 @@ def _probe_video_dimensions(ffmpeg_path: str, filepath: Path) -> tuple[int, int]
                 m = re.search(r",\s*(\d{2,5})x(\d{2,5})(?:[\s,\[]|$)", line)
                 if m:
                     return int(m.group(1)), int(m.group(2))
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("Dimension probe failed: %s", exc)
     return 0, 0
 
 
@@ -138,8 +148,8 @@ def _estimate_url_size(url: str) -> int:
             cl = resp.headers.get("content-length")
             if cl and cl.isdigit():
                 return int(cl)
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug("HEAD size estimate failed: %s", exc)
     return 0
 
 
@@ -309,8 +319,8 @@ def inspect_url(raw_url: str) -> dict[str, Any]:
                         "supports_audio": True,
                         "supports_image": False,
                     }
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Playlist probe fell back to single item: %s", exc)
 
     ydl_opts = {
         "quiet": True,
@@ -593,8 +603,8 @@ class DownloadManager:
                     job.status = "failed"
                     job.error = "Interrupted by restart"
                 self._jobs[job.id] = job
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug("Failed to load history: %s", exc)
 
     def _save_history(self) -> None:
         try:
@@ -602,9 +612,9 @@ class DownloadManager:
                 j.to_dict()
                 for j in sorted(self._jobs.values(), key=lambda x: x.created_at, reverse=True)[:100]
             ]
-            HISTORY_FILE.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-        except Exception:
-            pass
+            _atomic_write_json(HISTORY_FILE, items)
+        except Exception as exc:
+            logger.debug("Failed to save history: %s", exc)
 
     def subscribe(self, loop: asyncio.AbstractEventLoop, client_id: str = "default") -> asyncio.Queue[str]:
         q: asyncio.Queue[str] = asyncio.Queue(maxsize=50)
@@ -627,8 +637,8 @@ class DownloadManager:
                 cache[cid] = json.dumps({"jobs": self.list_jobs(cid)}, ensure_ascii=False)
             try:
                 loop.call_soon_threadsafe(self._enqueue_drop_old, q, cache[cid])
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.debug("SSE broadcast skipped for closed loop: %s", exc)
 
     @staticmethod
     def _enqueue_drop_old(q: asyncio.Queue[str], item: str) -> None:
@@ -636,11 +646,11 @@ class DownloadManager:
             try:
                 q.get_nowait()
             except asyncio.QueueEmpty:
-                pass
+                logger.debug("SSE queue already empty")
         try:
             q.put_nowait(item)
         except asyncio.QueueFull:
-            pass
+            logger.debug("SSE queue full, dropping frame")
 
     def list_jobs(self, client_id: str | None = None) -> list[dict[str, Any]]:
         with self._lock:
@@ -825,18 +835,19 @@ class DownloadManager:
     def _download_with_ytdlp(
         self, job_id: str, job: DownloadJob, cancel_event: threading.Event | None
     ) -> None:
-        last_emit = [0.0]
-        final_filepath = [""]
+        last_emit = 0.0
+        final_filepath = ""
 
         def progress_hook(d: dict[str, Any]) -> None:
+            nonlocal last_emit, final_filepath
             if cancel_event and cancel_event.is_set():
                 raise CancelledError()
             status = d.get("status")
             if status == "downloading":
                 now = time.time()
-                if now - last_emit[0] < 0.25:
+                if now - last_emit < 0.25:
                     return
-                last_emit[0] = now
+                last_emit = now
                 total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
                 downloaded = d.get("downloaded_bytes") or 0
                 pct = (downloaded / total * 100.0) if total > 0 else 0.0
@@ -852,14 +863,15 @@ class DownloadManager:
                     eta=eta_str,
                 )
             elif status == "finished":
-                final_filepath[0] = d.get("filename") or ""
+                final_filepath = d.get("filename") or ""
                 self._update_job(job_id, status="processing", percent=99.5, speed="", eta="")
 
         def postprocessor_hook(d: dict[str, Any]) -> None:
+            nonlocal final_filepath
             if d.get("status") == "finished":
                 fp = d.get("info_dict", {}).get("filepath")
                 if fp:
-                    final_filepath[0] = fp
+                    final_filepath = fp
 
         dl_dir = self.get_downloads_dir()
         outtmpl = str(dl_dir / "%(title).90B [%(id)s].%(ext)s")
@@ -903,15 +915,15 @@ class DownloadManager:
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(job.url, download=True)
-            if not final_filepath[0] and info:
+            if not final_filepath and info:
                 prepared = ydl.prepare_filename(info)
                 if job.mode == "audio":
                     prepared = str(Path(prepared).with_suffix(f".{job.audio_format}"))
                 elif Path(prepared).with_suffix(".mp4").exists():
                     prepared = str(Path(prepared).with_suffix(".mp4"))
-                final_filepath[0] = prepared
+                final_filepath = prepared
 
-        fp = Path(final_filepath[0]) if final_filepath[0] else None
+        fp = Path(final_filepath) if final_filepath else None
         if not fp or not fp.exists():
             # Locate newest matching file in downloads dir as safety net
             candidates = sorted(
@@ -937,7 +949,7 @@ class DownloadManager:
                 # Target video bitrate matching our inspect_url estimate (total: 900k for 480p, 550k for 360p)
                 v_bitrate = "770k" if target_h >= 480 else "420k"
                 v_maxrate = "850k" if target_h >= 480 else "480k"
-                proc = subprocess.run(
+                proc = subprocess.run(  # nosec B603
                     [
                         self._ffmpeg_path,
                         "-y",
@@ -965,12 +977,13 @@ class DownloadManager:
                     ],
                     capture_output=True,
                     text=True,
+                    timeout=600,
                 )
                 if proc.returncode == 0 and scaled_fp.exists():
                     try:
                         fp.unlink()
-                    except OSError:
-                        pass
+                    except OSError as exc:
+                        logger.debug("Could not remove original before scaled file: %s", exc)
                     fp = scaled_fp
 
         self._update_job(

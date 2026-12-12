@@ -1,5 +1,8 @@
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "2.0.0";
 const GITHUB_REPO = "Khalid055397/Velo";
+const IS_NATIVE_OFFLINE = Boolean(
+  window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
+);
 
 // Edit your developer name & social links here anytime:
 const DEVELOPER_INFO = {
@@ -25,6 +28,7 @@ const CLIENT_ID = getClientId();
 const I18N = {
   ar: {
     tagline: "بدون إعلانات • أعلى جودة",
+    androidAppBtn: "تطبيق أندرويد",
     settingsBtn: "الإعدادات",
     phoneBtn: "الموبايل",
     aboutBtn: "حول",
@@ -96,6 +100,7 @@ const I18N = {
   },
   en: {
     tagline: "Ad-Free • Max Quality",
+    androidAppBtn: "Android App",
     settingsBtn: "Settings",
     phoneBtn: "Phone",
     aboutBtn: "About",
@@ -233,7 +238,8 @@ function formatDuration(sec) {
 }
 
 function proxyThumb(url) {
-  if (!url) return "/static/icons/icon-192.png";
+  if (!url) return IS_NATIVE_OFFLINE ? "icons/icon-192.png" : "/static/icons/icon-192.png";
+  if (IS_NATIVE_OFFLINE) return url;
   return `/api/proxy-image?url=${encodeURIComponent(url)}`;
 }
 
@@ -260,14 +266,19 @@ async function inspectLink(rawUrl) {
   $("inspectSpinner").classList.remove("hidden");
 
   try {
-    const res = await fetch("/api/inspect", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.detail || "Failed to inspect link");
+    let data;
+    if (IS_NATIVE_OFFLINE) {
+      data = await nativeInspect(url);
+    } else {
+      const res = await fetch("/api/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || "Failed to inspect link");
+      }
     }
     state.media = data;
     if (data.media_type === "image") {
@@ -443,6 +454,11 @@ async function startDownload() {
       thumbnail: it.thumbnail || state.media.thumbnail || null,
     }));
     try {
+      if (IS_NATIVE_OFFLINE) {
+        items.forEach((it) => window.VeloAndroid.startDownload(JSON.stringify(it)));
+        showToast(t("downloadStarted"));
+        return;
+      }
       const res = await fetch("/api/downloads/batch", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Velo-Client": CLIENT_ID },
@@ -478,6 +494,11 @@ async function startDownload() {
   };
 
   try {
+    if (IS_NATIVE_OFFLINE) {
+      window.VeloAndroid.startDownload(JSON.stringify(payload));
+      showToast(t("downloadStarted"));
+      return;
+    }
     const res = await fetch("/api/downloads", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Velo-Client": CLIENT_ID },
@@ -576,6 +597,10 @@ function renderDownloads() {
 }
 
 window.deleteJob = async function (jobId) {
+  if (IS_NATIVE_OFFLINE) {
+    window.VeloAndroid.deleteJob(jobId);
+    return;
+  }
   await fetch(`/api/downloads/${jobId}`, {
     method: "DELETE",
     headers: { "X-Velo-Client": CLIENT_ID },
@@ -585,6 +610,22 @@ window.deleteJob = async function (jobId) {
 window.redownloadJob = async function (jobId) {
   const job = state.jobs.find((j) => j.id === jobId);
   if (!job) return;
+  if (IS_NATIVE_OFFLINE) {
+    window.VeloAndroid.startDownload(
+      JSON.stringify({
+        url: job.url,
+        mode: job.mode,
+        quality: job.quality,
+        audio_format: job.audio_format || "mp3",
+        format_spec: job.format_spec || "",
+        title: job.title || "",
+        platform: job.platform || "",
+        thumbnail: job.thumbnail || null,
+      })
+    );
+    showToast(t("downloadStarted"));
+    return;
+  }
   if (job.status === "completed" && !job.file_cleaned) {
     triggerBrowserDownload(job.id);
     return;
@@ -649,8 +690,58 @@ async function checkClipboard() {
   }
 }
 
+// Native Android offline bridge helpers
+let _nativeInspectResolve = null;
+let _nativeInspectReject = null;
+
+function nativeInspect(url) {
+  return new Promise((resolve, reject) => {
+    _nativeInspectResolve = resolve;
+    _nativeInspectReject = reject;
+    window.VeloAndroid.inspectUrl(url);
+  });
+}
+
+window.onVeloInspectResult = function (jsonStr) {
+  try {
+    const data = JSON.parse(jsonStr);
+    if (_nativeInspectResolve) _nativeInspectResolve(data);
+  } catch (e) {
+    if (_nativeInspectReject) _nativeInspectReject(e);
+  }
+  _nativeInspectResolve = null;
+  _nativeInspectReject = null;
+};
+
+window.onVeloInspectError = function (errMsg) {
+  if (_nativeInspectReject) _nativeInspectReject(new Error(errMsg || "تعذر قراءة الرابط"));
+  _nativeInspectResolve = null;
+  _nativeInspectReject = null;
+};
+
+window.onVeloLocalJobs = function (jsonStr) {
+  try {
+    const data = JSON.parse(jsonStr);
+    if (Array.isArray(data.jobs)) {
+      state.jobs = data.jobs;
+      renderDownloads();
+    }
+  } catch {}
+};
+
+window.onVeloSharedUrl = function (sharedUrl) {
+  if (sharedUrl) inspectLink(sharedUrl);
+};
+
 // SSE connection for real-time updates (isolated per client)
 function connectStream() {
+  if (IS_NATIVE_OFFLINE) {
+    try {
+      const initial = window.VeloAndroid.getJobs();
+      if (initial) window.onVeloLocalJobs(initial);
+    } catch {}
+    return;
+  }
   const es = new EventSource(`/api/downloads/stream?client_id=${encodeURIComponent(CLIENT_ID)}`);
   es.onmessage = (evt) => {
     try {
@@ -713,6 +804,15 @@ $("urlInput").addEventListener("paste", () => {
 });
 
 $("pasteBtn").addEventListener("click", async () => {
+  if (window.VeloAndroid && typeof window.VeloAndroid.getClipboardText === "function") {
+    const nativeTxt = window.VeloAndroid.getClipboardText();
+    if (nativeTxt && nativeTxt.trim()) {
+      $("urlInput").value = nativeTxt.trim();
+      updateClearBtn();
+      inspectLink(nativeTxt.trim());
+      return;
+    }
+  }
   if (navigator.clipboard && navigator.clipboard.readText) {
     try {
       const txt = await navigator.clipboard.readText();
@@ -864,8 +964,8 @@ $("copyLanBtn").addEventListener("click", async () => {
 
 window.addEventListener("focus", checkClipboard);
 
-// Register PWA service worker
-if ("serviceWorker" in navigator) {
+// Register PWA service worker (only over http/https)
+if ("serviceWorker" in navigator && !IS_NATIVE_OFFLINE) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 
@@ -951,12 +1051,16 @@ $("aboutModal").addEventListener("click", (e) => {
 });
 $("checkUpdateBtn").addEventListener("click", checkForUpdates);
 
-// Hide local-only Settings & Phone LAN buttons when accessed via public HTTPS domain
-if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+// Hide local-only Settings & Phone LAN buttons when accessed via public HTTPS domain or inside Android APK
+if (IS_NATIVE_OFFLINE || (location.hostname !== "127.0.0.1" && location.hostname !== "localhost")) {
   $("settingsBtn").classList.add("hidden");
-  if (location.protocol === "https:") {
+  if (IS_NATIVE_OFFLINE || location.protocol === "https:") {
     $("phoneBtn").classList.add("hidden");
   }
+}
+if (window.VeloAndroid) {
+  const apkBtn = $("androidApkBtn");
+  if (apkBtn) apkBtn.classList.add("hidden");
 }
 
 // Init
