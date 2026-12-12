@@ -700,7 +700,10 @@ class DownloadManager:
         self._executor.submit(self._run_job, job_id)
         return job.to_dict()
 
-    def delete_or_cancel(self, job_id: str, client_id: str | None = None) -> bool:
+    def delete_or_cancel(
+        self, job_id: str, client_id: str | None = None, delete_file: bool = False
+    ) -> bool:
+        file_to_delete: Path | None = None
         with self._lock:
             job = self._jobs.get(job_id)
             if not job:
@@ -716,8 +719,15 @@ class DownloadManager:
                 job.speed = ""
                 job.eta = ""
             else:
+                if delete_file and job.filepath:
+                    file_to_delete = Path(job.filepath)
                 self._jobs.pop(job_id, None)
                 self._cancel_flags.pop(job_id, None)
+        if file_to_delete and file_to_delete.exists():
+            try:
+                file_to_delete.unlink()
+            except OSError as exc:
+                logger.debug("Could not delete file on user request: %s", exc)
         self._save_history()
         self._broadcast(only_client_id=owner_id)
         return True

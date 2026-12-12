@@ -1,16 +1,22 @@
-const APP_VERSION = "2.1.0";
+const APP_VERSION = "2.2.0";
 const GITHUB_REPO = "Enomix0/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
 );
 
+const SOCIAL_ICONS = {
+  instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>`,
+  facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>`,
+  github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path></svg>`,
+};
+
 // Edit your developer name & social links here anytime:
 const DEVELOPER_INFO = {
   name: "Khalid Mohamed",
   socials: [
-    { label: "Instagram", icon: "📸", url: "https://www.instagram.com/kh.l4398?gwpx=OWlnaTF0emdkZWt3" },
-    { label: "Facebook", icon: "📘", url: "https://www.facebook.com/share/1CWMh9sMyG/" },
-    { label: "GitHub", icon: "💻", url: "https://github.com/Enomix0" },
+    { key: "instagram", label: "Instagram", url: "https://www.instagram.com/kh.l4398?gwpx=OWlnaTF0emdkZWt3" },
+    { key: "facebook", label: "Facebook", url: "https://www.facebook.com/share/1CWMh9sMyG/" },
+    { key: "github", label: "GitHub", url: "https://github.com/Enomix0" },
   ],
 };
 
@@ -32,7 +38,7 @@ const I18N = {
     settingsBtn: "الإعدادات",
     phoneBtn: "الموبايل",
     aboutBtn: "حول",
-    developedBy: "تطوير",
+    developedBy: "تطوير وتصميم Velo",
     aboutTitle: "عن Velo والتحديثات",
     aboutDesc: "تطبيق مجاني 100% وبدون أي إعلانات لتحميل الفيديوهات والصوت والصور وقوائم التشغيل بأعلى جودة.",
     updateIdle: "اضغط للتحقق من وجود إصدار أحدث",
@@ -95,6 +101,14 @@ const I18N = {
     status_cancelled: "تم الإلغاء",
     saveFile: "حفظ الملف",
     reDownload: "إعادة التحميل",
+    deleteBtn: "مسح",
+    selectAllDownloads: "تحديد الكل",
+    deleteSelected: "مسح المحدد",
+    deleteModalTitle: "تأكيد المسح",
+    deleteModalDescSingle: "كيف تريد مسح هذا العنصر؟",
+    deleteModalDescMulti: (n) => `كيف تريد مسح ${n} عناصر محددة؟`,
+    deleteHistoryOnly: "مسح من السجل فقط (الإبقاء على الملف)",
+    deleteWithFile: "مسح من السجل + مسح الملف من الجهاز",
     cancel: "إلغاء",
     remove: "حذف",
     originalQuality: "الدقة الأصلية الكاملة",
@@ -106,7 +120,7 @@ const I18N = {
     settingsBtn: "Settings",
     phoneBtn: "Phone",
     aboutBtn: "About",
-    developedBy: "Built by",
+    developedBy: "Creator of Velo",
     aboutTitle: "About Velo & Updates",
     aboutDesc: "100% free, ad-free downloader for videos, audio, images, and playlists in maximum quality.",
     updateIdle: "Click to check for a newer version",
@@ -169,6 +183,14 @@ const I18N = {
     status_cancelled: "Cancelled",
     saveFile: "Save File",
     reDownload: "Re-download",
+    deleteBtn: "Delete",
+    selectAllDownloads: "Select All",
+    deleteSelected: "Delete Selected",
+    deleteModalTitle: "Confirm Delete",
+    deleteModalDescSingle: "How would you like to delete this item?",
+    deleteModalDescMulti: (n) => `How would you like to delete ${n} selected items?`,
+    deleteHistoryOnly: "Remove from History only (keep file)",
+    deleteWithFile: "Delete from History & Device storage",
     cancel: "Cancel",
     remove: "Remove",
     originalQuality: "Original Full Resolution",
@@ -186,6 +208,8 @@ const state = {
   jobs: [],
   pendingAutoDownload: new Set(),
   selectedPlaylistIndices: new Set(),
+  selectedJobIds: new Set(),
+  pendingDeleteIds: [],
   lastClipboardUrl: "",
   dismissedClipboardUrl: "",
   localIp: "127.0.0.1",
@@ -550,19 +574,24 @@ function renderDownloads() {
   const list = state.jobs;
   const container = $("downloadsList");
 
+  // Keep only still-existing selected IDs
+  const existingIds = new Set(list.map((j) => j.id));
+  for (const sid of Array.from(state.selectedJobIds)) {
+    if (!existingIds.has(sid)) state.selectedJobIds.delete(sid);
+  }
+  updateBulkBar();
+
   if (!list.length) {
     container.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyDownloads"))}</div>`;
     return;
   }
-
-  const isLocalHost =
-    location.hostname === "127.0.0.1" || location.hostname === "localhost";
 
   container.innerHTML = list
     .map((job) => {
       const isActive = activeStatuses.has(job.status);
       const isDone = job.status === "completed";
       const isFailed = job.status === "failed";
+      const isSelected = state.selectedJobIds.has(job.id);
       const statusLabel = t(`status_${job.status}`);
       const modeBadge =
         job.mode === "audio"
@@ -581,16 +610,24 @@ function renderDownloads() {
         ? `${job.percent || 0}% ${job.speed ? "• " + job.speed : ""} ${job.eta ? "• " + job.eta : ""}`
         : job.filesize || (isFailed ? job.error : "");
 
+      const playOverlayHtml = isDone
+        ? `<div class="play-overlay" title="Play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg></div>`
+        : "";
+
       const actionsHtml = isActive
-        ? `<button class="btn-sm-danger" onclick="deleteJob('${job.id}')">${escapeHtml(t("cancel"))}</button>`
+        ? `<button class="btn-sm-danger" onclick="cancelActiveJob('${job.id}')">${escapeHtml(t("cancel"))}</button>`
         : `
-          <button class="btn-sm-primary" onclick="redownloadJob('${job.id}')">${escapeHtml(t("reDownload"))}</button>
-          <button class="btn-sm-ghost" onclick="deleteJob('${job.id}')">✕</button>
+          <button class="btn-sm-primary" onclick="redownloadJob('${job.id}')">↻ ${escapeHtml(t("reDownload"))}</button>
+          <button class="btn-sm-danger" onclick="openDeleteConfirm(['${job.id}'])">🗑️ ${escapeHtml(t("deleteBtn"))}</button>
         `;
 
       return `
-        <div class="job-card">
-          <img class="job-thumb" src="${proxyThumb(job.thumbnail)}" onerror="this.src='/static/icons/icon-192.png'" alt="" />
+        <div class="job-card ${isSelected ? "selected" : ""}">
+          <input type="checkbox" class="job-check" ${isSelected ? "checked" : ""} onchange="toggleJobSelect('${job.id}', this.checked)" />
+          <div class="job-thumb-box ${isDone ? "playable" : ""}" ${isDone ? `onclick="playJob('${job.id}')"` : ""}>
+            <img class="job-thumb" src="${proxyThumb(job.thumbnail)}" onerror="this.src='${IS_NATIVE_OFFLINE ? "icons/icon-192.png" : "/static/icons/icon-192.png"}'" alt="" />
+            ${playOverlayHtml}
+          </div>
           <div class="job-body">
             <div class="job-head">
               <span class="job-title" title="${escapeHtml(job.title)}">${escapeHtml(job.title)}</span>
@@ -610,16 +647,56 @@ function renderDownloads() {
     .join("");
 }
 
-window.deleteJob = async function (jobId) {
-  if (IS_NATIVE_OFFLINE) {
-    window.VeloAndroid.deleteJob(jobId);
+function updateBulkBar() {
+  const bar = $("bulkBar");
+  const total = state.jobs.length;
+  bar.classList.toggle("hidden", total === 0);
+  const count = state.selectedJobIds.size;
+  $("selectAllDownloadsCb").checked = total > 0 && count === total;
+  $("selectedCountBadge").textContent = count;
+  $("selectedCountBadge").classList.toggle("hidden", count === 0);
+  $("deleteSelectedBtn").classList.toggle("hidden", count === 0);
+}
+
+window.toggleJobSelect = function (jobId, checked) {
+  if (checked) state.selectedJobIds.add(jobId);
+  else state.selectedJobIds.delete(jobId);
+  renderDownloads();
+};
+
+window.playJob = function (jobId) {
+  if (IS_NATIVE_OFFLINE && window.VeloAndroid && typeof window.VeloAndroid.openFile === "function") {
+    window.VeloAndroid.openFile(jobId);
     return;
   }
-  await fetch(`/api/downloads/${jobId}`, {
-    method: "DELETE",
-    headers: { "X-Velo-Client": CLIENT_ID },
-  });
+  window.open(`/api/downloads/${jobId}/file`, "_blank");
 };
+
+window.cancelActiveJob = async function (jobId) {
+  await executeDeleteJobs([jobId], false);
+};
+
+window.openDeleteConfirm = function (ids) {
+  if (!ids || !ids.length) return;
+  state.pendingDeleteIds = ids;
+  $("deleteModalDesc").textContent =
+    ids.length === 1 ? t("deleteModalDescSingle") : t("deleteModalDescMulti")(ids.length);
+  $("deleteModal").classList.remove("hidden");
+};
+
+async function executeDeleteJobs(ids, deleteFile) {
+  for (const jobId of ids) {
+    state.selectedJobIds.delete(jobId);
+    if (IS_NATIVE_OFFLINE) {
+      window.VeloAndroid.deleteJob(jobId, Boolean(deleteFile));
+    } else {
+      await fetch(`/api/downloads/${jobId}?delete_file=${deleteFile ? "true" : "false"}`, {
+        method: "DELETE",
+        headers: { "X-Velo-Client": CLIENT_ID },
+      });
+    }
+  }
+}
 
 window.redownloadJob = async function (jobId) {
   const job = state.jobs.find((j) => j.id === jobId);
@@ -998,7 +1075,7 @@ function renderDeveloperInfo() {
     .filter((s) => s.url)
     .map(
       (s) =>
-        `<a class="social-pill" href="${escapeHtml(s.url)}" target="_blank" rel="noopener"><span>${s.icon || "🔗"}</span><span>${escapeHtml(s.label)}</span></a>`
+        `<a class="social-pill social-${escapeHtml(s.key || "")}" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${SOCIAL_ICONS[s.key] || ""}<span>${escapeHtml(s.label)}</span></a>`
     )
     .join("");
   $("footerSocials").innerHTML = linksHtml;
@@ -1064,6 +1141,42 @@ $("aboutModal").addEventListener("click", (e) => {
   if (e.target === $("aboutModal")) $("aboutModal").classList.add("hidden");
 });
 $("checkUpdateBtn").addEventListener("click", checkForUpdates);
+
+// Bulk select & Delete Confirmation Modal listeners
+$("selectAllDownloadsCb").addEventListener("change", (e) => {
+  state.selectedJobIds.clear();
+  if (e.target.checked) {
+    state.jobs.forEach((j) => state.selectedJobIds.add(j.id));
+  }
+  renderDownloads();
+});
+
+$("deleteSelectedBtn").addEventListener("click", () => {
+  openDeleteConfirm(Array.from(state.selectedJobIds));
+});
+
+function closeDeleteModal() {
+  $("deleteModal").classList.add("hidden");
+  state.pendingDeleteIds = [];
+}
+
+$("closeDeleteModal").addEventListener("click", closeDeleteModal);
+$("cancelDeleteBtn").addEventListener("click", closeDeleteModal);
+$("deleteModal").addEventListener("click", (e) => {
+  if (e.target === $("deleteModal")) closeDeleteModal();
+});
+
+$("confirmDeleteHistoryBtn").addEventListener("click", async () => {
+  const ids = [...state.pendingDeleteIds];
+  closeDeleteModal();
+  await executeDeleteJobs(ids, false);
+});
+
+$("confirmDeleteFileBtn").addEventListener("click", async () => {
+  const ids = [...state.pendingDeleteIds];
+  closeDeleteModal();
+  await executeDeleteJobs(ids, true);
+});
 
 // Hide local-only Settings & Phone LAN buttons when accessed via public HTTPS domain or inside Android APK
 if (IS_NATIVE_OFFLINE || (location.hostname !== "127.0.0.1" && location.hostname !== "localhost")) {

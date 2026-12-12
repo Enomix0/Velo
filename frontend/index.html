@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <div class="bg-glow bg-glow-1"></div>
@@ -217,19 +217,54 @@
         </span>
       </div>
 
+      <div id="bulkBar" class="bulk-bar hidden">
+        <label class="bulk-select-all">
+          <input type="checkbox" id="selectAllDownloadsCb" />
+          <span data-i18n="selectAllDownloads">تحديد الكل</span>
+          <span id="selectedCountBadge" class="count-badge hidden">0</span>
+        </label>
+        <button id="deleteSelectedBtn" type="button" class="btn-sm-danger hidden">
+          <span>🗑️</span>
+          <span data-i18n="deleteSelected">مسح المحدد</span>
+        </button>
+      </div>
+
       <div id="downloadsList" class="downloads-list">
         <div class="empty-state" data-i18n="emptyDownloads">لا توجد تحميلات حاليًا. الصق أي رابط للبدء!</div>
       </div>
     </section>
-    <!-- Footer -->
-    <footer class="app-footer">
-      <div class="footer-brand">
-        <span data-i18n="developedBy">تطوير</span>
-        <strong id="footerDevName">Khalid Mohamed</strong>
-        <span class="version-pill" id="footerVersion">v1.0.0</span>
+    <!-- Modern Developer Footer -->
+    <footer class="app-footer glass">
+      <div class="footer-profile">
+        <div class="dev-avatar">KM</div>
+        <div class="footer-info">
+          <div class="footer-name-row">
+            <strong id="footerDevName">Khalid Mohamed</strong>
+            <span class="version-pill" id="footerVersion">v2.2.0</span>
+          </div>
+          <span class="footer-role" data-i18n="developedBy">تطوير وتصميم Velo</span>
+        </div>
       </div>
       <div class="footer-socials" id="footerSocials"></div>
     </footer>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="modal-card glass">
+      <div class="modal-header">
+        <h3 data-i18n="deleteModalTitle">تأكيد المسح</h3>
+        <button id="closeDeleteModal" class="btn-sm-ghost">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalDesc"></p>
+        <div class="delete-choice-btns">
+          <button id="confirmDeleteHistoryBtn" type="button" class="btn-choice-secondary" data-i18n="deleteHistoryOnly">مسح من السجل فقط</button>
+          <button id="confirmDeleteFileBtn" type="button" class="btn-choice-danger" data-i18n="deleteWithFile">مسح من السجل + مسح الملف من الجهاز</button>
+          <button id="cancelDeleteBtn" type="button" class="btn-sm-ghost" style="justify-content:center;padding:10px" data-i18n="cancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- About & Updates Modal -->
@@ -324,6 +359,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

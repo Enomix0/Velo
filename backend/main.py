@@ -202,9 +202,13 @@ async def api_enqueue_batch(req: BatchEnqueueRequest, request: Request) -> dict[
 
 
 @app.delete("/api/downloads/{job_id}")
-async def api_delete_download(job_id: str, request: Request) -> dict[str, Any]:
+async def api_delete_download(
+    job_id: str,
+    request: Request,
+    delete_file: bool = Query(default=False),
+) -> dict[str, Any]:
     cid = _get_client_id(request)
-    ok = manager.delete_or_cancel(job_id, client_id=cid)
+    ok = manager.delete_or_cancel(job_id, client_id=cid, delete_file=delete_file)
     if not ok:
         raise HTTPException(status_code=404, detail="التحميل غير موجود")
     return {"ok": True}

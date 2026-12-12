@@ -13,6 +13,7 @@ import android.os.Environment
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -21,6 +22,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
@@ -402,13 +404,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun safeDouble(obj: JSONObject, key: String): Double {
+        if (obj.isNull(key)) return 0.0
+        val v = obj.optDouble(key, 0.0)
+        return if (v.isNaN() || v.isInfinite() || v < 0.0) 0.0 else v
+    }
+
+    private fun safeLong(obj: JSONObject, key: String): Long {
+        if (obj.isNull(key)) return 0L
+        val v = obj.optLong(key, 0L)
+        return if (v < 0L) 0L else v
+    }
+
     private fun parseSingleInfo(url: String, rawInfo: JSONObject): JSONObject {
         val info = if (rawInfo.optString("_type") == "playlist" && rawInfo.has("entries")) {
             rawInfo.optJSONArray("entries")?.optJSONObject(0) ?: rawInfo
         } else rawInfo
 
         val platform = detectPlatform(url, info.optString("extractor_key").ifEmpty { info.optString("extractor") })
-        val duration = info.optDouble("duration", 0.0)
+        val duration = safeDouble(info, "duration")
         val formats = info.optJSONArray("formats") ?: JSONArray()
 
         var bestAudioId: String? = null
@@ -421,14 +435,14 @@ class MainActivity : AppCompatActivity() {
             if (f.optString("vcodec") == "none" && f.optString("acodec") !in listOf("", "none")) {
                 val isM4a = if (f.optString("ext") == "m4a") 10000.0 else 0.0
                 val notDrc = if ("-drc" in f.optString("format_id")) 0.0 else 1000.0
-                val abr = f.optDouble("abr", f.optDouble("tbr", 0.0))
+                val abr = safeDouble(f, "abr").let { if (it > 0) it else safeDouble(f, "tbr") }
                 val sc = isM4a + notDrc + abr
                 if (sc > bestAudioScore) {
                     bestAudioScore = sc
                     bestAudioId = f.optString("format_id")
-                    val fs = f.optLong("filesize", 0L)
+                    val fs = safeLong(f, "filesize")
                     bestAudioExact = fs > 0L
-                    bestAudioSize = if (fs > 0L) fs else f.optLong("filesize_approx", 0L)
+                    bestAudioSize = if (fs > 0L) fs else safeLong(f, "filesize_approx")
                     if (bestAudioSize <= 0L && duration > 0 && abr > 0) {
                         bestAudioSize = ((abr * 1000.0 / 8.0) * duration).toLong()
                     }
@@ -438,6 +452,11 @@ class MainActivity : AppCompatActivity() {
         if (bestAudioSize <= 0L && duration > 0) {
             bestAudioSize = ((128.0 * 1000.0 / 8.0) * duration).toLong()
         }
+
+        val defaultBitrates = mapOf(
+            2160 to 15000.0, 1440 to 8000.0, 1080 to 3500.0,
+            720 to 1800.0, 480 to 900.0, 360 to 550.0, 240 to 300.0
+        )
 
         data class Choice(val score: Double, val size: Long, val exact: Boolean, val fmtSpec: String)
         val heightChoice = mutableMapOf<Int, Choice>()
@@ -454,11 +473,12 @@ class MainActivity : AppCompatActivity() {
                 val snapped = COMMON_HEIGHTS.firstOrNull { abs(effH - it) <= 45 } ?: continue
                 val isMp4 = if (f.optString("ext") == "mp4") 100000.0 else 0.0
                 val hasAudio = f.optString("acodec") !in listOf("", "none")
-                val tbr = f.optDouble("vbr", f.optDouble("tbr", 0.0))
-                val fs = f.optLong("filesize", 0L)
-                var sz = if (fs > 0L) fs else f.optLong("filesize_approx", 0L)
-                if (sz <= 0L && duration > 0 && tbr > 0) {
-                    sz = ((tbr * 1000.0 / 8.0) * duration).toLong()
+                val tbr = safeDouble(f, "vbr").let { if (it > 0) it else safeDouble(f, "tbr") }
+                val fs = safeLong(f, "filesize")
+                var sz = if (fs > 0L) fs else safeLong(f, "filesize_approx")
+                if (sz <= 0L && duration > 0) {
+                    val br = if (tbr > 0) tbr else (defaultBitrates[snapped] ?: 1200.0)
+                    sz = ((br * 1000.0 / 8.0) * duration).toLong()
                 }
                 if (!hasAudio && sz > 0L && bestAudioSize > 0L) sz += bestAudioSize
                 val sc = isMp4 + (if (fs > 0L) 10000.0 else 0.0) + tbr
@@ -604,6 +624,7 @@ class MainActivity : AppCompatActivity() {
                     MediaScannerConnection.scanFile(this, arrayOf(outFile.absolutePath), null, null)
                     job.put("status", "completed")
                     job.put("percent", 100.0)
+                    job.put("filepath", outFile.absolutePath)
                     job.put("filesize", formatSize(outFile.length()) ?: "")
                     broadcastJobs()
                     return@execute
@@ -651,6 +672,7 @@ class MainActivity : AppCompatActivity() {
 
                 if (newest != null) {
                     MediaScannerConnection.scanFile(this, arrayOf(newest.absolutePath), null, null)
+                    job.put("filepath", newest.absolutePath)
                     job.put("filesize", formatSize(newest.length()) ?: "")
                 }
 
@@ -754,15 +776,62 @@ class MainActivity : AppCompatActivity() {
         fun getJobs(): String = buildJobsPayload()
 
         @JavascriptInterface
-        fun deleteJob(jobId: String) {
+        fun deleteJob(jobId: String, deleteFile: Boolean) {
             val job = jobs[jobId]
             if (job != null && job.optString("status") in listOf("queued", "downloading")) {
                 YoutubeDL.getInstance().destroyProcessById(jobId)
                 job.put("status", "cancelled")
             } else {
+                if (deleteFile && job != null) {
+                    val fp = job.optString("filepath", "")
+                    if (fp.isNotEmpty()) {
+                        try {
+                            val f = File(fp)
+                            if (f.exists()) f.delete()
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
                 jobs.remove(jobId)
             }
             broadcastJobs()
+        }
+
+        @JavascriptInterface
+        fun openFile(jobId: String) {
+            val job = jobs[jobId] ?: return
+            val fp = job.optString("filepath", "")
+            if (fp.isEmpty()) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "الملف غير موجود على الجهاز", Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+            val file = File(fp)
+            if (!file.exists()) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "تم حذف الملف من الجهاز", Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
+            runOnUiThread {
+                try {
+                    val uri = FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "${BuildConfig.APPLICATION_ID}.fileprovider",
+                        file
+                    )
+                    val ext = file.extension.lowercase()
+                    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "*/*"
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, mime)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(intent, "تشغيل بواسطة"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "لا يوجد تطبيق لتشغيل هذا الملف", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         @JavascriptInterface
