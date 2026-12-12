@@ -1,4 +1,4 @@
-const APP_VERSION = "2.0.1";
+const APP_VERSION = "2.1.0";
 const GITHUB_REPO = "Khalid055397/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
@@ -43,6 +43,8 @@ const I18N = {
     checkUpdates: "البحث عن تحديثات",
     downloadNewVersion: "تحميل التحديث",
     contactDev: "تواصل مع المطور",
+    igLoginBtn: "تسجيل الدخول لإنستجرام (لفتح الريلز)",
+    igLoginHint: "إنستجرام يطلب تسجيل الدخول لتحميل هذا الفيديو.",
     settingsTitle: "إعدادات Velo",
     saveFolderLabel: "مجلد حفظ الملفات (على الجهاز)",
     browse: "استعراض",
@@ -115,6 +117,8 @@ const I18N = {
     checkUpdates: "Check for Updates",
     downloadNewVersion: "Download Update",
     contactDev: "Contact Developer",
+    igLoginBtn: "Sign in to Instagram (unlock Reels)",
+    igLoginHint: "Instagram requires login to download this video.",
     settingsTitle: "Velo Settings",
     saveFolderLabel: "Downloads Folder (on device)",
     browse: "Browse",
@@ -247,9 +251,19 @@ function setError(msg) {
   const box = $("errorBox");
   if (!msg) {
     box.classList.add("hidden");
-    box.textContent = "";
+    box.innerHTML = "";
   } else {
-    box.textContent = msg;
+    const isIgAuth = /instagram/i.test(msg) && /(login|cookies|rate-limit|not available)/i.test(msg);
+    if (isIgAuth && window.VeloAndroid && typeof window.VeloAndroid.openInstagramLogin === "function") {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <span>${escapeHtml(t("igLoginHint"))}</span>
+          <button type="button" class="btn-sm-primary" onclick="window.VeloAndroid.openInstagramLogin()">📸 ${escapeHtml(t("igLoginBtn"))}</button>
+        </div>
+      `;
+    } else {
+      box.textContent = msg;
+    }
     box.classList.remove("hidden");
   }
 }

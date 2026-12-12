@@ -10,6 +10,8 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.view.ViewGroup
+import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -68,6 +70,14 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
             } finally {
                 initLatch.countDown()
+            }
+            // Silently update yt-dlp binary in background so Instagram/TikTok/YouTube stay working
+            try {
+                YoutubeDL.getInstance().updateYoutubeDL(
+                    applicationContext,
+                    YoutubeDL.UpdateChannel._STABLE
+                )
+            } catch (_: Exception) {
             }
         }
 
@@ -202,11 +212,87 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun getCookiesFile(): File = File(filesDir, "cookies.txt")
+
+    private fun cleanMediaUrl(raw: String): String {
+        val u = URL_REGEX.find(raw)?.value ?: raw.trim()
+        // Strip Instagram tracking query params (?igsh=..., ?vp=...) that trigger rate limits
+        if ("instagram.com/" in u.lowercase() && "?" in u) {
+            return u.substringBefore("?")
+        }
+        return u
+    }
+
+    private fun applyCookiesIfPresent(req: YoutubeDLRequest) {
+        val cf = getCookiesFile()
+        if (cf.exists() && cf.length() > 20) {
+            req.addOption("--cookies", cf.absolutePath)
+        }
+    }
+
+    private fun saveCookiesFromWebView(domain: String, rawCookieHeader: String) {
+        val lines = mutableListOf("# Netscape HTTP Cookie File")
+        val pairs = rawCookieHeader.split(";")
+        val expiry = (System.currentTimeMillis() / 1000L) + 31536000L
+        for (pair in pairs) {
+            val idx = pair.indexOf('=')
+            if (idx <= 0) continue
+            val name = pair.substring(0, idx).trim()
+            val value = pair.substring(idx + 1).trim()
+            if (name.isNotEmpty() && value.isNotEmpty()) {
+                lines.add(".$domain\tTRUE\t/\tTRUE\t$expiry\t$name\t$value")
+            }
+        }
+        if (lines.size > 1) {
+            getCookiesFile().writeText(lines.joinToString("\n") + "\n")
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun openInstagramLoginDialog() {
+        runOnUiThread {
+            var dialog: AlertDialog? = null
+            val loginWeb = WebView(this).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (resources.displayMetrics.heightPixels * 0.72).toInt()
+                )
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                CookieManager.getInstance().setAcceptCookie(true)
+                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        val cookies = CookieManager.getInstance().getCookie("https://www.instagram.com") ?: ""
+                        if ("sessionid=" in cookies) {
+                            CookieManager.getInstance().flush()
+                            saveCookiesFromWebView("instagram.com", cookies)
+                            Toast.makeText(
+                                this@MainActivity,
+                                "تم ربط حساب إنستجرام بنجاح! جرب فحص الرابط الآن.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            dialog?.dismiss()
+                        }
+                    }
+                }
+                loadUrl("https://www.instagram.com/accounts/login/")
+            }
+            dialog = AlertDialog.Builder(this)
+                .setTitle("تسجيل الدخول لإنستجرام")
+                .setView(loginWeb)
+                .setNegativeButton("إغلاق", null)
+                .create()
+            dialog.show()
+        }
+    }
+
     private fun runInspect(rawUrl: String) {
         inspectExecutor.execute {
             try {
                 initLatch.await(30, TimeUnit.SECONDS)
-                val url = URL_REGEX.find(rawUrl)?.value ?: rawUrl.trim()
+                val url = cleanMediaUrl(rawUrl)
                 if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) {
                     throw IllegalArgumentException("الرابط غير صالح")
                 }
@@ -215,6 +301,7 @@ class MainActivity : AppCompatActivity() {
                 val req = YoutubeDLRequest(url).apply {
                     addOption("--dump-single-json")
                     addOption("--no-warnings")
+                    applyCookiesIfPresent(this)
                     if (isPlaylistUrl) {
                         addOption("--flat-playlist")
                     } else {
@@ -523,10 +610,11 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 val beforeFiles = outDir.listFiles()?.map { it.name }?.toSet() ?: emptySet()
-                val req = YoutubeDLRequest(url).apply {
+                val req = YoutubeDLRequest(cleanMediaUrl(url)).apply {
                     addOption("-o", "${outDir.absolutePath}/%(title).70s [%(id)s].%(ext)s")
                     addOption("--no-playlist")
                     addOption("--no-mtime")
+                    applyCookiesIfPresent(this)
                     if (mode == "audio") {
                         addOption("-x")
                         addOption("--audio-format", audioFormat)
@@ -679,5 +767,8 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun checkForUpdates() = this@MainActivity.checkForUpdates(silentIfUpToDate = false)
+
+        @JavascriptInterface
+        fun openInstagramLogin() = openInstagramLoginDialog()
     }
 }
