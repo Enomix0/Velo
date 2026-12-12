@@ -9,9 +9,9 @@
 * **🌐 افتح موقع Velo مباشرة (Web App):**
   👉 **[https://velo-ca0ab.containers.snapdeploy.app/](https://velo-ca0ab.containers.snapdeploy.app/)**
 * **📱 تحميل تطبيق الأندرويد المستقل (Velo.apk — بدون سيرفر):**
-  👉 **[تحميل أحدث إصدار Velo.apk](https://github.com/Khalid055397/Velo/releases/latest/download/Velo.apk)**
+  👉 **[تحميل أحدث إصدار Velo.apk](https://github.com/Enomix0/Velo/releases/latest/download/Velo.apk)**
 * **📦 جميع الإصدارات (Releases):**
-  👉 **[GitHub Releases](https://github.com/Khalid055397/Velo/releases)**
+  👉 **[GitHub Releases](https://github.com/Enomix0/Velo/releases)**
 
 ---
 
@@ -29,4 +29,4 @@
 **Khalid Mohamed**
 * 📸 [Instagram](https://www.instagram.com/kh.l4398?gwpx=OWlnaTF0emdkZWt3)
 * 📘 [Facebook](https://www.facebook.com/share/1CWMh9sMyG/)
-* 💻 [GitHub](https://github.com/Khalid055397)
+* 💻 [GitHub](https://github.com/Enomix0)

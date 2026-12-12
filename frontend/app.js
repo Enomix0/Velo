@@ -1,5 +1,5 @@
 const APP_VERSION = "2.1.0";
-const GITHUB_REPO = "Khalid055397/Velo";
+const GITHUB_REPO = "Enomix0/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
 );
@@ -10,7 +10,7 @@ const DEVELOPER_INFO = {
   socials: [
     { label: "Instagram", icon: "📸", url: "https://www.instagram.com/kh.l4398?gwpx=OWlnaTF0emdkZWt3" },
     { label: "Facebook", icon: "📘", url: "https://www.facebook.com/share/1CWMh9sMyG/" },
-    { label: "GitHub", icon: "💻", url: "https://github.com/Khalid055397" },
+    { label: "GitHub", icon: "💻", url: "https://github.com/Enomix0" },
   ],
 };
 

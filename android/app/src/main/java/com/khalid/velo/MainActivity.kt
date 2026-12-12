@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val LOCAL_APP_URL = "file:///android_asset/web/index.html"
         private const val GITHUB_RELEASES_API =
-            "https://api.github.com/repos/Khalid055397/Velo/releases/latest"
+            "https://api.github.com/repos/Enomix0/Velo/releases/latest"
         private val COMMON_HEIGHTS = listOf(2160, 1440, 1080, 720, 480, 360, 240)
         private val AUDIO_BITRATES = listOf("320", "128")
         private val URL_REGEX = Regex("https?://[^\\s<>\"']+", RegexOption.IGNORE_CASE)
