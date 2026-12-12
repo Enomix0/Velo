@@ -11,8 +11,8 @@ android {
         applicationId = "com.khalid.velo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "2.3.1"
+        versionCode = 9
+        versionName = "2.3.2"
 
         ndk {
             // Single arm64-v8a ABI covers 99% of modern Android phones & cuts APK size in half (~48 MB)

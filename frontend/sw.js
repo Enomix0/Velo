@@ -1,4 +1,4 @@
-const CACHE_NAME = "velo-shell-v10";
+const CACHE_NAME = "velo-shell-v11";
 const SHELL_ASSETS = [
   "/",
   "/manifest.json",

@@ -1,4 +1,4 @@
-const APP_VERSION = "2.3.1";
+const APP_VERSION = "2.3.2";
 const GITHUB_REPO = "Enomix0/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
@@ -1092,18 +1092,25 @@ function renderDeveloperInfo() {
       : APP_VERSION;
   $("footerDevName").textContent = DEVELOPER_INFO.name;
   $("aboutDevName").textContent = DEVELOPER_INFO.name;
-  $("footerVersion").textContent = `v${currentVer}`;
   $("aboutVersionText").textContent = `v${currentVer}`;
 
-  const linksHtml = (DEVELOPER_INFO.socials || [])
+  const footerIconsHtml = (DEVELOPER_INFO.socials || [])
+    .filter((s) => s.url)
+    .map(
+      (s) =>
+        `<a class="footer-icon-link social-${escapeHtml(s.key || "")}" href="${escapeHtml(s.url)}" target="_blank" rel="noopener" title="${escapeHtml(s.label)}" aria-label="${escapeHtml(s.label)}">${SOCIAL_ICONS[s.key] || ""}</a>`
+    )
+    .join("");
+
+  const aboutLinksHtml = (DEVELOPER_INFO.socials || [])
     .filter((s) => s.url)
     .map(
       (s) =>
         `<a class="social-pill social-${escapeHtml(s.key || "")}" href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${SOCIAL_ICONS[s.key] || ""}<span>${escapeHtml(s.label)}</span></a>`
     )
     .join("");
-  $("footerSocials").innerHTML = linksHtml;
-  $("aboutSocials").innerHTML = linksHtml;
+  $("footerSocials").innerHTML = footerIconsHtml;
+  $("aboutSocials").innerHTML = aboutLinksHtml;
 }
 
 function compareSemver(a, b) {

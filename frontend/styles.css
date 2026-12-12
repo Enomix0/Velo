@@ -1130,72 +1130,71 @@ html[data-theme="light"] .error-box {
   font-size: 0.88rem;
 }
 
-/* Footer & About Modal */
+/* Minimal Centered Footer & About Modal */
 .app-footer {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 18px 20px;
-  border-radius: var(--radius-lg);
-  position: relative;
-  overflow: hidden;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 4px;
+  text-align: center;
 }
 
-.app-footer::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: var(--accent-grad);
-  opacity: 0.75;
+.footer-copy {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
 }
 
-.footer-profile {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.dev-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: var(--accent-grad);
-  color: #fff;
-  font-weight: 800;
-  font-size: 0.92rem;
-  letter-spacing: 0.03em;
+.footer-socials {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-  flex-shrink: 0;
+  gap: 10px;
 }
 
-.footer-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.footer-name-row {
-  display: flex;
+.footer-icon-link {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-}
-
-.footer-name-row strong {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: var(--text);
-  letter-spacing: -0.01em;
-}
-
-.footer-role {
-  font-size: 0.78rem;
+  justify-content: center;
   color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.footer-icon-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.footer-icon-link:hover {
+  transform: translateY(-1px);
+  color: var(--text);
+}
+
+.footer-icon-link.social-instagram:hover {
+  border-color: #e1306c;
+  color: #f472b6;
+  background: rgba(225, 48, 108, 0.14);
+}
+
+.footer-icon-link.social-facebook:hover {
+  border-color: #1877f2;
+  color: #60a5fa;
+  background: rgba(24, 119, 242, 0.14);
+}
+
+.footer-icon-link.social-github:hover {
+  border-color: #a855f7;
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.14);
 }
 
 .version-pill {
@@ -1209,7 +1208,6 @@ html[data-theme="light"] .error-box {
   direction: ltr;
 }
 
-.footer-socials,
 .social-links {
   display: flex;
   align-items: center;
