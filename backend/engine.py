@@ -921,12 +921,12 @@ class DownloadManager:
         }
 
         if job.mode == "audio":
-            ydl_opts["format"] = "bestaudio/best"
+            ydl_opts["format"] = "bestaudio[ext=m4a]/bestaudio/best" if job.audio_format == "m4a" else "bestaudio/best"
             ydl_opts["postprocessors"] = [
                 {
                     "key": "FFmpegExtractAudio",
                     "preferredcodec": job.audio_format,
-                    "preferredquality": job.quality if job.quality.isdigit() else "192",
+                    "preferredquality": "2" if job.quality == "320" else "6",
                 }
             ]
         else:

@@ -1,4 +1,4 @@
-const APP_VERSION = "2.3.2";
+const APP_VERSION = "2.4.0";
 const GITHUB_REPO = "Enomix0/Velo";
 const IS_NATIVE_OFFLINE = Boolean(
   window.VeloAndroid && typeof window.VeloAndroid.inspectUrl === "function"
@@ -236,7 +236,7 @@ const state = {
   media: null,
   mode: "video",
   quality: "best",
-  audioFormat: "mp3",
+  audioFormat: "m4a",
   jobs: [],
   pendingAutoDownload: new Set(),
   selectedPlaylistIndices: new Set(),
