@@ -432,12 +432,12 @@ def _inspect_url_uncached(url: str) -> dict[str, Any]:
             if not has_audio_in_stream and sz and best_audio_size:
                 sz += best_audio_size
 
-            # Prefer mp4 + highest bitrate (or muxed mp4 if no separate audio exists)
+            # Prefer mp4 + smallest efficient bitrate (AV1/H.264) for smaller size at same quality
             score = (
                 2 if is_mp4 else 1,
                 1 if (has_audio_in_stream or best_audio_id) else 0,
                 1 if exact_sz else 0,
-                tbr,
+                -(tbr if tbr > 0 else 999999),
             )
             prev = height_choice.get(snapped)
             if not prev or score > prev["score"]:

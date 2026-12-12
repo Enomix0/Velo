@@ -212,6 +212,25 @@ class DownloadForegroundService : Service() {
         nm.notify(NOTIF_ID, buildNotification(title, text, progress, progress <= 0))
     }
 
+    private fun notifyCompleted(title: String, size: String) {
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pi = PendingIntent.getActivity(
+            this, 1, openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val doneNotif = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("اكتمل التحميل ✓")
+            .setContentText(if (size.isNotEmpty()) "${title.take(40)} ($size)" else title.take(48))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.notify((System.currentTimeMillis() % 100000).toInt() + 3000, doneNotif)
+    }
+
     private fun cleanUrl(raw: String): String {
         val u = URL_REGEX.find(raw)?.value ?: raw.trim()
         return if ("instagram.com/" in u.lowercase() && "?" in u) u.substringBefore("?") else u
@@ -350,6 +369,7 @@ class DownloadForegroundService : Service() {
                 job.put("percent", 100.0)
                 job.put("eta", "")
                 VeloDownloadStore.notifyChanged(this)
+                notifyCompleted(title, job.optString("filesize", ""))
             } catch (e: Exception) {
                 if (job.optString("status") != "cancelled") {
                     job.put("status", "failed")

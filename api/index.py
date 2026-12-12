@@ -180,7 +180,7 @@ def api_inspect(req: InspectReq) -> dict[str, Any]:
             sz = f.get("filesize") or f.get("filesize_approx") or (
                 int(((f.get("tbr") or 1000) * 1000 / 8) * duration) if duration else 0
             )
-            sc = (1 if ext == "mp4" else 0, float(f.get("tbr") or 0))
+            sc = (1 if ext == "mp4" else 0, -float(f.get("tbr") or 999999))
             prev = height_choice.get(snapped)
             if not prev or sc > prev["score"]:
                 height_choice[snapped] = {"score": sc, "size": sz, "url": f_url, "exact": bool(f.get("filesize"))}
