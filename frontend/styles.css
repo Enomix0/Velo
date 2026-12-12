@@ -1328,7 +1328,46 @@ html[data-theme="light"] .error-box {
   color: var(--text);
 }
 
-/* Android App Info Modal */
+/* Android & iOS Mobile App Modal */
+.app-os-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+
+.os-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.os-tab-btn.active {
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+.os-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .apk-specs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

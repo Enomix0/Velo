@@ -34,8 +34,14 @@ const CLIENT_ID = getClientId();
 const I18N = {
   ar: {
     tagline: "بدون إعلانات • أعلى جودة",
-    androidAppBtn: "تطبيق أندرويد",
-    apkModalTitle: "تطبيق Velo للأندرويد",
+    androidAppBtn: "تطبيق الموبايل",
+    apkModalTitle: "تطبيق Velo للموبايل",
+    tabAndroid: "أندرويد (APK)",
+    tabIos: "آيفون (iOS)",
+    iosStep1Title: "1. تثبيت Velo على شاشة الآيفون (Safari)",
+    iosStep1Desc: "افتح هذا الموقع في متصفح Safari ← اضغط زر المشاركة (⬆️) أسفل الشاشة ← اختر \"إضافة إلى الشاشة الرئيسية / Add to Home Screen\" ← \"إضافة\".",
+    iosStep2Title: "2. تفعيل المشاركة السريعة (Share من أي تطبيق)",
+    iosStep2Desc: "افتح تطبيق \"الاختصارات / Shortcuts\" ← اضغط (+) ← سمّه Velo ← فعّل \"إظهار في ورقة المشاركة\" ← أضف إجراء (URL) والصق الرابط التالي ثم متغير Shortcut Input ← ثم أضف إجراء (Open URLs):",
     apkSizeLabel: "الحجم",
     apkReqLabel: "النظام",
     apkPriceLabel: "السعر",
@@ -126,8 +132,14 @@ const I18N = {
   },
   en: {
     tagline: "Ad-Free • Max Quality",
-    androidAppBtn: "Android App",
-    apkModalTitle: "Velo for Android",
+    androidAppBtn: "Mobile App",
+    apkModalTitle: "Velo Mobile App",
+    tabAndroid: "Android (APK)",
+    tabIos: "iPhone (iOS)",
+    iosStep1Title: "1. Add Velo to iPhone Home Screen (Safari)",
+    iosStep1Desc: "Open this site in Safari → tap the Share button (⬆️) at the bottom → select \"Add to Home Screen\" → tap \"Add\".",
+    iosStep2Title: "2. Enable Share Sheet from any app (Shortcuts)",
+    iosStep2Desc: "Open Apple Shortcuts → tap (+) → name it Velo → enable \"Show in Share Sheet\" → add a (URL) action with the link below + Shortcut Input → add (Open URLs):",
     apkSizeLabel: "Size",
     apkReqLabel: "Requires",
     apkPriceLabel: "Price",
@@ -1266,6 +1278,22 @@ $("closeAndroidModal").addEventListener("click", () => {
 });
 $("androidModal").addEventListener("click", (e) => {
   if (e.target === $("androidModal")) $("androidModal").classList.add("hidden");
+});
+
+document.querySelectorAll(".os-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const os = btn.dataset.os;
+    document.querySelectorAll(".os-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    $("osPaneAndroid").classList.toggle("hidden", os !== "android");
+    $("osPaneIos").classList.toggle("hidden", os !== "ios");
+  });
+});
+
+$("copyIosUrlBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("iosShortcutUrl").textContent);
+    showToast(t("copied"));
+  } catch {}
 });
 $("closeAboutModal").addEventListener("click", () => {
   $("aboutModal").classList.add("hidden");
