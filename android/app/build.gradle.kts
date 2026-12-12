@@ -11,8 +11,8 @@ android {
         applicationId = "com.khalid.velo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "2.3.0"
+        versionCode = 8
+        versionName = "2.3.1"
 
         ndk {
             // Single arm64-v8a ABI covers 99% of modern Android phones & cuts APK size in half (~48 MB)
@@ -44,8 +44,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
