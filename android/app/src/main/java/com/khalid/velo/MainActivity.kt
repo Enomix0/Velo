@@ -368,8 +368,8 @@ class MainActivity : AppCompatActivity() {
         for ((br, _) in AUDIO_TIERS) {
             aq.put(JSONObject().apply {
                 put("id", br)
-                put("label", if (br == "320") "High (320eq)" else "Compact (128)")
-                put("label_ar", if (br == "320") "جودة عالية (مضغوط)" else "حجم صغير")
+                put("label", "$br kbps")
+                put("label_ar", "$br kbps")
                 put("size", JSONObject.NULL)
             })
         }
@@ -534,8 +534,8 @@ class MainActivity : AppCompatActivity() {
             val est = if (duration > 0) ((effKbps * 1000.0 / 8.0) * duration).toLong() else bestAudioSize
             aq.put(JSONObject().apply {
                 put("id", br)
-                put("label", if (br == "320") "High Quality" else "Compact")
-                put("label_ar", if (br == "320") "جودة عالية (مضغوط)" else "حجم صغير")
+                put("label", "$br kbps")
+                put("label_ar", "$br kbps")
                 put("size", VeloDownloadStore.formatSize(est)?.let { "~$it" } ?: JSONObject.NULL)
             })
         }
